@@ -1,0 +1,122 @@
+/* Replace the body and footer styles in your Layout with these: */
+
+/* FIX: Body and HTML height */
+html[b-ne0kr2l0ko], body[b-ne0kr2l0ko] {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+body[b-ne0kr2l0ko] {
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    color: var(--text);
+    overflow-x: hidden;
+    padding-top: 80px; /* For fixed navbar */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* FIX: Main content area */
+main[b-ne0kr2l0ko] {
+    flex: 1 0 auto;
+    width: 100%;
+}
+
+/* FIX: Footer stays at bottom */
+.footer[b-ne0kr2l0ko] {
+    background: var(--dark);
+    color: var(--white);
+    padding: 60px 0 30px;
+    flex-shrink: 0;
+    width: 100%;
+    margin-top: auto; /* Push to bottom */
+}
+
+/* FIX: Hero section margin */
+.hero-section[b-ne0kr2l0ko] {
+    background: var(--gradient);
+    color: var(--white);
+    min-height: calc(100vh - 80px); /* Account for navbar */
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    margin-top: -80px; /* Compensate for fixed navbar */
+    padding-top: 100px;
+}
+
+/* Remove any conflicting styles in your Index.cshtml */
+    @keyframes fadeIn-b-ne0kr2l0ko {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes slideInRight-b-ne0kr2l0ko {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .content-area[b-ne0kr2l0ko] {
+                padding: 2rem;
+                margin-top: 70px;
+            }
+            
+            .top-nav[b-ne0kr2l0ko] {
+                padding: 1rem 2rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            #sidebar[b-ne0kr2l0ko] {
+                transform: translateX(-100%);
+                width: var(--sidebar-width);
+                box-shadow: 8px 0 30px rgba(0, 0, 0, 0.25);
+            }
+            
+            #sidebar.show[b-ne0kr2l0ko] {
+                transform: translateX(0);
+            }
+            
+            main[b-ne0kr2l0ko] {
+                margin-left: 0 !important;
+                width: 100%;
+            }
+            
+            .top-nav[b-ne0kr2l0ko] {
+                left: 0 !important;
+                padding: 1rem 1.5rem;
+            }
+            
+            .sidebar-toggle[b-ne0kr2l0ko] {
+                left: 25px !important;
+                top: 20px;
+                background: var(--primary-color);
+                color: white;
+                z-index: 1101;
+            }
+            
+            #sidebar.show ~ .sidebar-toggle[b-ne0kr2l0ko] {
+                left: calc(var(--sidebar-width) - 15px) !important;
+            }
+            
+            .content-area[b-ne0kr2l0ko] {
+                padding: 1.75rem 1.5rem;
+                margin-top: 70px;
+            }
+        }

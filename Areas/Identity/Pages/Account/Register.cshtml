@@ -1,0 +1,135 @@
+﻿@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Create Account";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-body p-5">
+                    <h1 class="card-title text-center mb-4">
+                        <i class="fas fa-user-plus"></i> Create New Account
+                    </h1>
+                    
+                    <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+
+                        <!-- Role Type Selection (Staff vs Admin) -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold mb-3">I am registering as:</label>
+                            <div class="role-selection">
+                                <div class="role-option">
+                                    <input type="radio" id="roleStaff" name="registrationType" value="staff" class="form-check-input" checked>
+                                    <label for="roleStaff" class="form-check-label">
+                                        <i class="fas fa-stethoscope"></i>
+                                        <div class="role-name">Staff Member</div>
+                                        <small class="role-desc">Doctor, Nurse, Pharmacist, Lab Technician</small>
+                                    </label>
+                                </div>
+                                <div class="role-option">
+                                    <input type="radio" id="roleAdmin" name="registrationType" value="admin" class="form-check-input">
+                                    <label for="roleAdmin" class="form-check-label">
+                                        <i class="fas fa-shield-alt"></i>
+                                        <div class="role-name">Administrator</div>
+                                        <small class="role-desc">System administrator access</small>
+                                    </label>
+                                </div>
+                            </div>
+                            <input type="hidden" id="registrationType" name="RegistrationType" value="staff" />
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Username Field -->
+                        <div class="mb-3">
+                            <label asp-for="Input.UserName" class="form-label fw-bold">Username</label>
+                            <input asp-for="Input.UserName" class="form-control form-control-lg" />
+                            <span asp-validation-for="Input.UserName" class="text-danger d-block mt-1 small"></span>
+                        </div>
+
+                        <!-- Email Field -->
+                        <div class="mb-3">
+                            <label asp-for="Input.Email" class="form-label fw-bold">Email Address</label>
+                            <input asp-for="Input.Email" class="form-control form-control-lg" autocomplete="username" />
+                            <span asp-validation-for="Input.Email" class="text-danger d-block mt-1 small"></span>
+                        </div>
+
+                        <!-- Birth Date Field -->
+                        <div class="mb-3">
+                            <label asp-for="Input.BirthDate" class="form-label fw-bold">Birth Date</label>
+                            <input asp-for="Input.BirthDate" type="date" class="form-control form-control-lg" />
+                            <span asp-validation-for="Input.BirthDate" class="text-danger d-block mt-1 small"></span>
+                        </div>
+
+                        <!-- Password Field -->
+                        <div class="mb-3">
+                            <label asp-for="Input.Password" class="form-label fw-bold">Password</label>
+                            <input asp-for="Input.Password" class="form-control form-control-lg" autocomplete="new-password" />
+                            <small class="text-muted d-block mt-1">Must be at least 6 characters with uppercase, lowercase, and numbers</small>
+                            <span asp-validation-for="Input.Password" class="text-danger d-block mt-1 small"></span>
+                        </div>
+
+                        <!-- Confirm Password Field -->
+                        <div class="mb-4">
+                            <label asp-for="Input.ConfirmPassword" class="form-label fw-bold">Confirm Password</label>
+                            <input asp-for="Input.ConfirmPassword" class="form-control form-control-lg" autocomplete="new-password" />
+                            <span asp-validation-for="Input.ConfirmPassword" class="text-danger d-block mt-1 small"></span>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button id="registerSubmit" type="submit" class="btn btn-primary btn-lg w-100 fw-bold">
+                            <i class="fas fa-check-circle"></i> Create Account
+                        </button>
+                    </form>
+
+                    <!-- Login Link -->
+                    <div class="text-center mt-4">
+                        <p class="text-muted">
+                            Already have an account? 
+                            <a asp-page="./Login" class="text-primary fw-bold text-decoration-none">Login here</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- External Login Section -->
+            @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+            {
+                <div class="card border-0 mt-4">
+                    <div class="card-body p-4">
+                        <p class="text-center text-muted mb-3">Or register with:</p>
+                        <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="d-flex gap-2 justify-content-center">
+                            @foreach (var provider in Model.ExternalLogins)
+                            {
+                                <button type="submit" class="btn btn-outline-secondary" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">
+                                    @provider.DisplayName
+                                </button>
+                            }
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Update hidden input when radio button changes
+        document.querySelectorAll('input[name="registrationType"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                document.querySelector('input[name="RegistrationType"]').value = this.value;
+            });
+            
+            // Set initial value on page load
+            if (radio.checked) {
+                document.querySelector('input[name="RegistrationType"]').value = radio.value;
+            }
+        });
+    </script>
+}

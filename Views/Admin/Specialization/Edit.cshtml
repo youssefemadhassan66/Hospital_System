@@ -1,0 +1,91 @@
+@model HIS_V3.Data.DTOs.UpdateSpecializationDto
+@{
+    ViewData["Title"] = "Edit Specialization";
+    Layout = "_AdminLayout";
+    
+    var currentSpec = ViewBag.CurrentSpecialization as HIS_V3.Data.DTOs.SpecializationResponseDto;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">
+                    <i class="fas fa-edit me-2"></i>Edit Specialization
+                    @if (currentSpec != null)
+                    {
+                        <span class="badge bg-dark ms-2">ID: @currentSpec.SpecializationID</span>
+                    }
+                </h5>
+            </div>
+            <div class="card-body">
+                @if (currentSpec != null)
+                {
+                    <div class="alert alert-info mb-4">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Current Values:</strong> 
+                        Name: <strong>@currentSpec.SpecializationName</strong> | 
+                        Code: <code>@currentSpec.SpecializationCode</code> |
+                        Status: 
+                        @if (currentSpec.IsActive)
+                        {
+                            <span class="badge bg-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Inactive</span>
+                        }
+                    </div>
+                }
+                
+                <form asp-action="Edit" method="post" id="editForm">
+                    <input type="hidden" asp-for="SpecializationID" />
+                    
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="SpecializationName" class="form-label">
+                                <i class="fas fa-tag me-1"></i>Specialization Name
+                            </label>
+                            <input asp-for="SpecializationName" class="form-control" 
+                                   placeholder="Leave blank to keep current" />
+                            <span asp-validation-for="SpecializationName" class="text-danger small"></span>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label asp-for="SpecializationCode" class="form-label">
+                                <i class="fas fa-code me-1"></i>Specialization Code
+                            </label>
+                            <input asp-for="SpecializationCode" class="form-control" 
+                                   placeholder="Leave blank to keep current" />
+                            <span asp-validation-for="SpecializationCode" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label asp-for="Description" class="form-label">
+                            <i class="fas fa-align-left me-1"></i>Description
+                        </label>
+                        <textarea asp-for="Description" class="form-control" rows="4"
+                                  placeholder="Leave blank to keep current description"></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-save me-1"></i> Update Specialization
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

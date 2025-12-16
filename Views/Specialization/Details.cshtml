@@ -1,0 +1,96 @@
+@model HIS_V3.Data.DTOs.SpecializationResponseDto
+@{
+    ViewData["Title"] = Model.SpecializationName;
+    Layout = "_Layout";
+}
+
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="All">Specializations</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.SpecializationName</li>
+        </ol>
+    </nav>
+    
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="h4 mb-0">
+                        <i class="fas fa-stethoscope me-2"></i>@Model.SpecializationName
+                    </h2>
+                    <span class="badge bg-light text-dark mt-2">Code: @Model.SpecializationCode</span>
+                </div>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-controller="Admin" asp-action="Specialization" asp-action="Edit" 
+                       asp-route-id="@Model.SpecializationID" class="btn btn-light">
+                        <i class="fas fa-edit me-1"></i> Edit
+                    </a>
+                }
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-8">
+                    <h5 class="border-bottom pb-2 mb-3">Description</h5>
+                    @if (!string.IsNullOrEmpty(Model.Description))
+                    {
+                        <p class="lead">@Model.Description</p>
+                    }
+                    else
+                    {
+                        <p class="text-muted fst-italic">No description provided for this specialization.</p>
+                    }
+                    
+                    @if (!string.IsNullOrEmpty(Model.Degree))
+                    {
+                        <div class="mt-4">
+                            <h5 class="border-bottom pb-2 mb-3">Degree Information</h5>
+                            <p><i class="fas fa-graduation-cap me-2"></i>@Model.Degree</p>
+                        </div>
+                    }
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h6 class="card-title border-bottom pb-2">
+                                <i class="fas fa-info-circle me-2"></i>Details
+                            </h6>
+                            <ul class="list-unstyled mb-0">
+                                <li class="mb-2">
+                                    <strong>ID:</strong> 
+                                    <span class="badge bg-secondary">@Model.SpecializationID</span>
+                                </li>
+                                <li class="mb-2">
+                                    <strong>Status:</strong> 
+                                    @if (Model.IsActive)
+                                    {
+                                        <span class="badge bg-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Inactive</span>
+                                    }
+                                </li>
+                                <li class="mb-2">
+                                    <strong>Created:</strong> 
+                                    @Model.CreatedAt.ToString("dd MMMM yyyy")
+                                </li>
+                                <li>
+                                    <strong>Code:</strong> 
+                                    <code>@Model.SpecializationCode</code>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer text-center">
+            <a asp-action="All" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i> Back to All Specializations
+            </a>
+        </div>
+    </div>
+</div>

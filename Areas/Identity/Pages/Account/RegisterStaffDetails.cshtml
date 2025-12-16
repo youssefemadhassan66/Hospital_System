@@ -1,0 +1,132 @@
+@page
+@model RegisterStaffDetailsModel
+@{
+    ViewData["Title"] = "Complete Staff Registration";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card shadow-lg border-0">
+                <div class="card-body p-5">
+                    <h1 class="card-title text-center mb-2">
+                        <i class="fas fa-file-medical"></i> Complete Staff Profile
+                    </h1>
+                    <p class="text-center text-muted mb-4">Fill in your staff information to complete registration</p>
+                    
+                    <form id="staffDetailsForm" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+
+                        <input type="hidden" name="UserId" value="@Model.UserId" />
+
+                        <div class="row">
+                            <!-- First Name -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Input.FirstName" class="form-label fw-bold">First Name</label>
+                                <input asp-for="Input.FirstName" class="form-control form-control-lg" />
+                                <span asp-validation-for="Input.FirstName" class="text-danger d-block mt-1 small"></span>
+                            </div>
+
+                            <!-- Last Name -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Input.LastName" class="form-label fw-bold">Last Name</label>
+                                <input asp-for="Input.LastName" class="form-control form-control-lg" />
+                                <span asp-validation-for="Input.LastName" class="text-danger d-block mt-1 small"></span>
+                            </div>
+                        </div>
+
+                        <!-- Middle Name -->
+                        <div class="mb-3">
+                            <label asp-for="Input.MiddleName" class="form-label fw-bold">Middle Name (Optional)</label>
+                            <input asp-for="Input.MiddleName" class="form-control form-control-lg" />
+                            <span asp-validation-for="Input.MiddleName" class="text-danger d-block mt-1 small"></span>
+                        </div>
+
+                        <div class="row">
+                            <!-- Gender -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Input.Gender" class="form-label fw-bold">Gender</label>
+                                <select asp-for="Input.Gender" class="form-select form-select-lg">
+                                    <option value="">-- Select Gender --</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                                <span asp-validation-for="Input.Gender" class="text-danger d-block mt-1 small"></span>
+                            </div>
+
+                            <!-- Phone -->
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Input.Phone" class="form-label fw-bold">Phone (Optional)</label>
+                                <input asp-for="Input.Phone" type="tel" class="form-control form-control-lg" />
+                                <span asp-validation-for="Input.Phone" class="text-danger d-block mt-1 small"></span>
+                            </div>
+                        </div>
+
+                        <!-- Mobile Number -->
+                        <div class="mb-3">
+                            <label asp-for="Input.MobileNumber" class="form-label fw-bold">Mobile Number</label>
+                            <input asp-for="Input.MobileNumber" type="tel" class="form-control form-control-lg" />
+                            <span asp-validation-for="Input.MobileNumber" class="text-danger d-block mt-1 small"></span>
+                        </div>
+
+                        <!-- Department -->
+                        <div class="mb-3">
+                            <label asp-for="Input.DepartmentID" class="form-label fw-bold">Department</label>
+                            <select asp-for="Input.DepartmentID" class="form-select form-select-lg" asp-items="@(new SelectList(Model.Departments, "DepartmentID", "DepartmentName"))">
+                                <option value="">-- Select Department --</option>
+                            </select>
+                            <span asp-validation-for="Input.DepartmentID" class="text-danger d-block mt-1 small"></span>
+                        </div>
+
+                        <!-- Specialization -->
+                        <div class="mb-3">
+                            <label asp-for="Input.SpecializationID" class="form-label fw-bold">Specialization</label>
+                            <select asp-for="Input.SpecializationID" class="form-select form-select-lg" asp-items="@(new SelectList(Model.Specializations, "SpecializationID", "SpecializationName"))">
+                                <option value="">-- Select Specialization --</option>
+                            </select>
+                            <span asp-validation-for="Input.SpecializationID" class="text-danger d-block mt-1 small"></span>
+                        </div>
+
+                        <!-- Staff Role -->
+                        <div class="mb-4">
+                            <label asp-for="Input.StaffRole" class="form-label fw-bold">Staff Role</label>
+                            <select asp-for="Input.StaffRole" class="form-select form-select-lg">
+                                <option value="">-- Select Staff Role --</option>
+                                <option value="Doctor">Doctor</option>
+                                <option value="Nurse">Nurse</option>
+                                <option value="Pharmacist">Pharmacist</option>
+                                <option value="Lab Technician">Lab Technician</option>
+                                <option value="Receptionist">Receptionist</option>
+                            </select>
+                            <span asp-validation-for="Input.StaffRole" class="text-danger d-block mt-1 small"></span>
+                        </div>
+
+                        <!-- Address (Optional) -->
+                        <div class="mb-4">
+                            <label asp-for="Input.Address" class="form-label fw-bold">Address (Optional)</label>
+                            <textarea asp-for="Input.Address" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Input.Address" class="text-danger d-block mt-1 small"></span>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-page="./Register" class="btn btn-outline-secondary btn-lg">
+                                <i class="fas fa-arrow-left"></i> Back
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-check-circle"></i> Complete Registration
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

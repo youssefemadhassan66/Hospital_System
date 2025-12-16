@@ -1,0 +1,1153 @@
+@model List<HIS_V3.Data.DTOs.PatientResponseDto>
+@{
+    ViewData["Title"] = "Patients";
+    Layout = "_AdminLayout";
+}
+
+<style>
+    :root {
+        --medical-teal: #0d9488;
+        --medical-light-teal: #5eead4;
+        --medical-dark-teal: #0f766e;
+        --vital-red: #ef4444;
+        --vital-orange: #f97316;
+        --vital-green: #10b981;
+        --vital-blue: #3b82f6;
+        --vital-purple: #8b5cf6;
+        --card-shadow: 0 10px 25px -5px rgba(13, 148, 136, 0.1);
+        --hover-shadow: 0 20px 40px -10px rgba(13, 148, 136, 0.15);
+        --glass-bg: rgba(255, 255, 255, 0.95);
+        --gradient-medical: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+        --gradient-vital: linear-gradient(135deg, #10b981 0%, #0d9488 100%);
+        --gradient-emergency: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+    }
+
+    /* Header Styling */
+    .patient-header {
+        background: linear-gradient(135deg, rgba(13, 148, 136, 0.9), rgba(15, 118, 110, 0.95)), 
+                    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none" opacity="0.05"><path fill="white" d="M0,0 L100,0 L100,100 Q50,80 0,100 Z"/></svg>'),
+                    var(--gradient-medical);
+        background-size: cover;
+        border-radius: 24px;
+        padding: 3rem;
+        color: white;
+        margin-bottom: 2rem;
+        box-shadow: var(--card-shadow);
+        position: relative;
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .patient-header::before {
+        content: '';
+        position: absolute;
+        top: -20%;
+        right: -10%;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(94, 234, 212, 0.2) 0%, transparent 70%);
+        border-radius: 50%;
+        z-index: 0;
+    }
+
+    .patient-header .header-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .patient-header h1 {
+        font-weight: 800;
+        margin-bottom: 0.75rem;
+        font-size: 2.5rem;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .patient-header .header-subtitle {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+        max-width: 600px;
+    }
+
+    /* Stats Cards */
+    .stats-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 1.75rem;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+        box-shadow: 0 8px 20px rgba(13, 148, 136, 0.08);
+    }
+
+    .stats-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--gradient-vital);
+    }
+
+    .stats-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: var(--hover-shadow);
+        border-color: var(--medical-light-teal);
+    }
+
+    .stats-card-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.25rem;
+        font-size: 1.5rem;
+        background: linear-gradient(135deg, rgba(13, 148, 136, 0.1), rgba(94, 234, 212, 0.2));
+        color: var(--medical-teal);
+        box-shadow: 0 4px 15px rgba(13, 148, 136, 0.1);
+    }
+
+    .stats-card-icon.vital {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(249, 115, 22, 0.2));
+        color: var(--vital-red);
+    }
+
+    .stats-card-number {
+        font-size: 2.25rem;
+        font-weight: 800;
+        line-height: 1;
+        margin-bottom: 0.5rem;
+        background: var(--gradient-medical);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stats-card-number.vital {
+        background: var(--gradient-emergency);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .stats-card-label {
+        color: #64748b;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    /* Modern Card */
+    .modern-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        border-radius: 24px;
+        box-shadow: var(--card-shadow);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        transition: all 0.4s ease;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .modern-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 6px;
+        background: var(--gradient-medical);
+        z-index: 1;
+    }
+
+    .card-header-modern {
+        background: linear-gradient(135deg, rgba(13, 148, 136, 0.95), rgba(15, 118, 110, 0.98));
+        border: none;
+        padding: 1.75rem 2rem;
+        color: white;
+        position: relative;
+    }
+
+    .card-header-modern::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    }
+
+    .card-header-modern h5 {
+        color: white;
+        font-weight: 700;
+        margin: 0;
+        font-size: 1.35rem;
+        display: flex;
+        align-items: center;
+    }
+
+    /* Badge Styling */
+    .badge-modern {
+        border-radius: 50px;
+        padding: 0.6rem 1.2rem;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+    }
+
+    .badge-active {
+        background: var(--gradient-vital);
+        color: white;
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);
+    }
+
+    .badge-inactive {
+        background: linear-gradient(135deg, #64748b, #94a3b8);
+        color: white;
+        box-shadow: 0 4px 15px rgba(100, 116, 139, 0.2);
+    }
+
+    .badge-mrn {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.9), rgba(37, 99, 235, 0.9));
+        color: white;
+        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.2);
+    }
+
+    .badge-blood {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.2));
+        color: #ef4444;
+        border: 2px solid rgba(239, 68, 68, 0.3);
+        font-weight: 800;
+        box-shadow: 0 4px 15px rgba(239, 68, 68, 0.1);
+    }
+
+    /* Action Buttons */
+    .action-group {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .action-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 2px solid transparent;
+        font-size: 1.2rem;
+        text-decoration: none;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .action-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.1);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .action-btn:hover::before {
+        opacity: 1;
+    }
+
+    .action-btn-view {
+        background: linear-gradient(135deg, var(--medical-teal), var(--medical-dark-teal));
+        color: white;
+        box-shadow: 0 4px 15px rgba(13, 148, 136, 0.3);
+    }
+
+    .action-btn-view:hover {
+        transform: translateY(-3px) scale(1.1);
+        box-shadow: 0 8px 25px rgba(13, 148, 136, 0.4);
+    }
+
+    .action-btn-edit {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: white;
+        box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+    }
+
+    .action-btn-edit:hover {
+        transform: translateY(-3px) scale(1.1);
+        box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
+    }
+
+    .action-btn-delete {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: white;
+        box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+    }
+
+    .action-btn-delete:hover {
+        transform: translateY(-3px) scale(1.1);
+        box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+    }
+
+    /* Patient Avatar */
+    .patient-avatar {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: var(--gradient-medical);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 1.3rem;
+        box-shadow: 0 4px 15px rgba(13, 148, 136, 0.3);
+        border: 3px solid white;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .patient-avatar::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transform: translateX(-100%);
+        transition: transform 0.6s ease;
+    }
+
+    .patient-avatar:hover::after {
+        transform: translateX(100%);
+    }
+
+    /* Search Box */
+    .search-box {
+        position: relative;
+        max-width: 450px;
+    }
+
+    .search-box form {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        position: relative;
+    }
+
+    .search-box input {
+        padding: 1rem 1rem 1rem 3rem;
+        border-radius: 16px;
+        border: 2px solid rgba(13, 148, 136, 0.2);
+        background: rgba(255, 255, 255, 0.9);
+        transition: all 0.3s ease;
+        flex: 1;
+        font-weight: 500;
+        box-shadow: 0 4px 12px rgba(13, 148, 136, 0.08);
+    }
+
+    .search-box input:focus {
+        border-color: var(--medical-teal);
+        box-shadow: 0 8px 25px rgba(13, 148, 136, 0.15);
+        background: white;
+        outline: none;
+    }
+
+    .search-box i {
+        position: absolute;
+        left: 1.25rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--medical-teal);
+        z-index: 2;
+        font-size: 1.1rem;
+    }
+
+    /* Modern Table */
+    .modern-table {
+        border-collapse: separate;
+        border-spacing: 0;
+        width: 100%;
+        margin-bottom: 0;
+    }
+
+    .modern-table thead th {
+        background: linear-gradient(135deg, rgba(13, 148, 136, 0.95), rgba(15, 118, 110, 0.98));
+        color: white;
+        font-weight: 700;
+        border: none;
+        padding: 1.5rem;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .modern-table thead th:first-child {
+        border-top-left-radius: 16px;
+    }
+
+    .modern-table thead th:last-child {
+        border-top-right-radius: 16px;
+    }
+
+    .modern-table tbody tr {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border-bottom: 1px solid rgba(13, 148, 136, 0.1);
+        background: rgba(255, 255, 255, 0.5);
+    }
+
+    .modern-table tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    .modern-table tbody tr:hover {
+        background: rgba(13, 148, 136, 0.05);
+        transform: translateX(8px);
+        box-shadow: 0 5px 20px rgba(13, 148, 136, 0.1);
+    }
+
+    .modern-table tbody td {
+        padding: 1.5rem;
+        vertical-align: middle;
+        color: #334155;
+        font-weight: 500;
+        border-bottom: 1px solid rgba(13, 148, 136, 0.1);
+    }
+
+    /* Button Styles */
+    .btn-modern-success {
+        background: var(--gradient-vital);
+        border: none;
+        border-radius: 16px;
+        padding: 1rem 2rem;
+        font-weight: 700;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        color: white;
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-modern-success::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transform: translateX(-100%);
+        transition: transform 0.6s ease;
+    }
+
+    .btn-modern-success:hover::before {
+        transform: translateX(100%);
+    }
+
+    .btn-modern-success:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 15px 35px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-modern-info {
+        background: linear-gradient(135deg, #0ea5e9, #0284c7);
+        border: none;
+        border-radius: 16px;
+        padding: 0.875rem 1.75rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        color: white;
+        box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3);
+    }
+
+    .btn-modern-info:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(14, 165, 233, 0.4);
+        color: white;
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .quick-action-btn {
+        padding: 0.75rem 1.25rem;
+        border-radius: 12px;
+        border: 2px solid rgba(13, 148, 136, 0.2);
+        background: rgba(255, 255, 255, 0.9);
+        color: var(--medical-teal);
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        box-shadow: 0 4px 12px rgba(13, 148, 136, 0.08);
+    }
+
+    .quick-action-btn:hover {
+        border-color: var(--medical-teal);
+        background: white;
+        color: var(--medical-dark-teal);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(13, 148, 136, 0.15);
+    }
+
+    /* Empty State */
+    .empty-state {
+        padding: 4rem 2rem;
+        text-align: center;
+        background: linear-gradient(135deg, rgba(13, 148, 136, 0.05), rgba(94, 234, 212, 0.1));
+        border-radius: 20px;
+        border: 2px dashed rgba(13, 148, 136, 0.3);
+    }
+
+    .empty-state-icon {
+        font-size: 4rem;
+        color: var(--medical-teal);
+        margin-bottom: 1.5rem;
+        opacity: 0.5;
+    }
+
+    .empty-state-title {
+        color: var(--medical-dark-teal);
+        font-weight: 700;
+        margin-bottom: 1rem;
+        font-size: 1.5rem;
+    }
+
+    .empty-state-text {
+        color: #64748b;
+        margin-bottom: 2rem;
+        max-width: 400px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    /* Alert Styling */
+    .alert-modern {
+        border-radius: 16px;
+        border: none;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        padding: 1.25rem 1.5rem;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .alert-success-modern {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
+        color: #065f46;
+        border-left: 4px solid var(--vital-green);
+    }
+
+    .alert-danger-modern {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.05));
+        color: #991b1b;
+        border-left: 4px solid var(--vital-red);
+    }
+
+    .alert-info-modern {
+        background: linear-gradient(135deg, rgba(13, 148, 136, 0.1), rgba(13, 148, 136, 0.05));
+        color: var(--medical-dark-teal);
+        border-left: 4px solid var(--medical-teal);
+    }
+
+    /* Footer Styling */
+    .card-footer-modern {
+        background: linear-gradient(135deg, rgba(13, 148, 136, 0.05), rgba(94, 234, 212, 0.08));
+        border-top: 1px solid rgba(13, 148, 136, 0.1);
+        padding: 1.5rem 2rem;
+        color: var(--medical-dark-teal);
+        font-weight: 600;
+        border-radius: 0 0 24px 24px;
+        backdrop-filter: blur(10px);
+    }
+
+    /* Status Indicator */
+    .status-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .status-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    .status-dot-active {
+        background: var(--vital-green);
+        animation: pulse 2s infinite;
+    }
+
+    .status-dot-inactive {
+        background: #94a3b8;
+    }
+
+ 
+
+    /* Patient Avatar Small */
+    .patient-avatar-small {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: var(--gradient-medical);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1rem;
+    }
+
+    /* Filter Buttons */
+    .filter-group {
+        display: flex;
+        gap: 0.5rem;
+        background: rgba(13, 148, 136, 0.05);
+        padding: 0.5rem;
+        border-radius: 16px;
+        backdrop-filter: blur(10px);
+    }
+
+    .filter-btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 12px;
+        border: 2px solid transparent;
+        background: transparent;
+        color: var(--medical-dark-teal);
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .filter-btn.active {
+        background: var(--gradient-medical);
+        color: white;
+        box-shadow: 0 4px 15px rgba(13, 148, 136, 0.2);
+    }
+
+    .filter-btn:hover:not(.active) {
+        background: rgba(13, 148, 136, 0.1);
+        border-color: rgba(13, 148, 136, 0.2);
+    }
+
+    /* Responsive adjustments */
+    
+    /* Patient Info Card */
+    .patient-info-card {
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 16px;
+        padding: 1.5rem;
+        border: 2px solid rgba(13, 148, 136, 0.1);
+        transition: all 0.3s ease;
+    }
+
+    .patient-info-card:hover {
+        border-color: var(--medical-teal);
+        box-shadow: 0 8px 25px rgba(13, 148, 136, 0.1);
+        transform: translateY(-2px);
+    }
+</style>
+
+<div class="patient-header">
+    <div class="header-content">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
+            <div class="mb-3 mb-md-0">
+                <h1 class="h2 mb-2"><i class="bi bi-heart-pulse me-2"></i>Patient Care Center</h1>
+                <p class="header-subtitle mb-0">Manage patient health records, appointments, and medical history with precision and care</p>
+            </div>
+            <div class="text-end">
+                <a asp-action="Create" class="btn-modern-success">
+                    <i class="bi bi-plus-lg me-2"></i> New Patient
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Overview -->
+<div class="row mb-4 g-3">
+    <div class="col-xl-3 col-md-6">
+        <div class="stats-card">
+            <div class="stats-card-icon">
+                <i class="bi bi-people"></i>
+            </div>
+            <div class="stats-card-number">@ViewBag.TotalPatients</div>
+            <div class="stats-card-label">Total Patients</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stats-card">
+            <div class="stats-card-icon">
+                <i class="bi bi-person-check"></i>
+            </div>
+            <div class="stats-card-number">@ViewBag.ActivePatients</div>
+            <div class="stats-card-label">Active Patients</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stats-card">
+            <div class="stats-card-icon vital">
+                <i class="bi bi-heart-pulse"></i>
+            </div>
+            <div class="stats-card-number vital">@Model?.Count</div>
+            <div class="stats-card-label">Currently Displayed</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stats-card">
+            <div class="stats-card-icon">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+            <div class="stats-card-number">@DateTime.Now.ToString("MMM dd")</div>
+            <div class="stats-card-label">Today's Date</div>
+        </div>
+    </div>
+</div>
+
+<div class="modern-card">
+    <div class="card-header-modern d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+        <div class="d-flex align-items-center">
+            <h5 class="mb-0">
+                <i class="bi bi-clipboard2-pulse me-2"></i>Patient Records
+            </h5>
+            @if (ViewBag.IsActiveView == true)
+            {
+                <span class="badge bg-white text-success ms-3">
+                    <i class="bi bi-check-circle me-1"></i> Active Only
+                </span>
+            }
+        </div>
+        <div class="quick-actions">
+            <a asp-action="Create" class="quick-action-btn">
+                <i class="bi bi-plus-circle"></i> New
+            </a>
+            <a asp-action="ExportCsv" class="quick-action-btn">
+                <i class="bi bi-file-earmark-arrow-down"></i> Export
+            </a>
+            <a asp-action="Statistics" class="quick-action-btn">
+                <i class="bi bi-bar-chart"></i> Analytics
+            </a>
+            <a asp-action="Index" class="quick-action-btn">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </a>
+        </div>
+    </div>
+    
+    <div class="card-body p-4">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success-modern alert-modern alert-dismissible fade show mb-4" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger-modern alert-modern alert-dismissible fade show mb-4" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <!-- Search and Filter Section -->
+        <div class="row mb-4 g-3">
+            <div class="col-md-6">
+                <div class="search-box">
+                    <form method="get" asp-action="Search" id="searchForm">
+                        <i class="bi bi-search"></i>
+                        <input type="text" class="form-control" 
+                               name="searchTerm" 
+                               placeholder="Search by name, MRN, phone, email..." 
+                               value="@ViewBag.SearchTerm"
+                               id="searchInput">
+                        <button type="submit" class="btn btn-modern-info ms-2">
+                            <i class="bi bi-search me-1"></i> Search
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex justify-content-md-end">
+                    <div class="filter-group">
+                        <a asp-action="Index" class="filter-btn @(ViewBag.IsActiveView == null && string.IsNullOrEmpty(ViewBag.SearchTerm) ? "active" : "")">
+                            <i class="bi bi-people me-1"></i> All
+                        </a>
+                        <a asp-action="ActivePatients" class="filter-btn @(ViewBag.IsActiveView == true ? "active" : "")">
+                            <i class="bi bi-person-check me-1"></i> Active
+                        </a>
+                        <a asp-action="Statistics" class="filter-btn">
+                            <i class="bi bi-graph-up me-1"></i> Stats
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(ViewBag.SearchTerm))
+        {
+            <div class="alert alert-info-modern alert-modern mb-4">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <i class="bi bi-search me-2"></i>
+                        <strong>Search Results:</strong> Found @Model.Count() patient(s) for 
+                        <span class="text-primary">"@ViewBag.SearchTerm"</span>
+                    </div>
+                    <a asp-action="Index" class="text-decoration-none text-primary">
+                        <i class="bi bi-x-circle me-1"></i> Clear
+                    </a>
+                </div>
+            </div>
+        }
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                    <i class="bi bi-heart-pulse"></i>
+                </div>
+                <h4 class="empty-state-title">No Patient Records Found</h4>
+                <p class="empty-state-text">
+                    @if (!string.IsNullOrEmpty(ViewBag.SearchTerm))
+                    {
+                        <text>No patients match your search criteria. Try a different search term.</text>
+                    }
+                    else
+                    {
+                        <text>Start building your patient database. Add your first patient to begin managing health records.</text>
+                    }
+                </p>
+                <a asp-action="Create" class="btn-modern-success">
+                    <i class="bi bi-plus-lg me-2"></i> Add First Patient
+                </a>
+                @if (!string.IsNullOrEmpty(ViewBag.SearchTerm))
+                {
+                    <a asp-action="Index" class="btn btn-outline-primary mt-3">
+                        <i class="bi bi-arrow-left me-1"></i> View All Patients
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="modern-table" id="patientsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient</th>
+                            <th>Medical ID</th>
+                            <th>Contact</th>
+                            <th>Vitals</th>
+                            <th>Blood Type</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var patient in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-primary">
+                                    #@patient.PatientID
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="patient-avatar me-3">
+                                            @patient.FirstName.Substring(0, 1).ToUpper()
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark">@patient.FullName</div>
+                                            <small class="text-muted d-block">
+                                                <i class="bi bi-fingerprint me-1"></i>@patient.NationalID
+                                            </small>
+                                            <small class="text-muted">
+                                                <i class="bi bi-calendar3 me-1"></i>@patient.DateOfBirth.ToString("dd MMM yyyy")
+                                            </small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge-modern badge-mrn">
+                                        <i class="bi bi-hospital me-1"></i>@patient.MRN
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="patient-info-card">
+                                        <div class="fw-medium text-primary">
+                                            <i class="bi bi-telephone me-1"></i>@patient.PhoneNumber
+                                        </div>
+                                        <small class="text-muted d-block mt-1">
+                                            <i class="bi bi-envelope me-1"></i>@patient.Email
+                                        </small>
+                                        <small class="text-muted d-block mt-1">
+                                            <i class="bi bi-geo-alt me-1"></i>@patient.City
+                                        </small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div>
+                                        <span class="fw-bold text-dark">@patient.Age</span> <small class="text-muted">yrs</small>
+                                        <div class="mt-1">
+                                            <span class="text-muted">
+                                                <i class="bi bi-gender-@(patient.Gender.ToLower() == "male" ? "male" : "female") me-1"></i>
+                                                @patient.Gender
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge-modern badge-blood">
+                                        <i class="bi bi-droplet-half me-1"></i>@patient.BloodType
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="status-indicator">
+                                        <span class="status-dot @(patient.IsActive ? "status-dot-active" : "status-dot-inactive")"></span>
+                                        @if (patient.IsActive)
+                                        {
+                                            <span class="badge-modern badge-active">
+                                                <i class="bi bi-check-circle me-1"></i>Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge-modern badge-inactive">
+                                                <i class="bi bi-x-circle me-1"></i>Inactive
+                                            </span>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="action-group">
+                                        <a asp-action="Details" asp-route-id="@patient.PatientID" 
+                                           class="action-btn action-btn-view" title="View Details"
+                                           data-bs-toggle="tooltip" data-bs-placement="top">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@patient.PatientID" 
+                                           class="action-btn action-btn-edit" title="Edit Patient"
+                                           data-bs-toggle="tooltip" data-bs-placement="top">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form asp-action="ToggleStatus" asp-route-id="@patient.PatientID" 
+                                              method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="action-btn @(patient.IsActive ? "action-btn-delete" : "action-btn-view")" 
+                                                    title="@(patient.IsActive ? "Deactivate" : "Activate")"
+                                                    data-bs-toggle="tooltip" data-bs-placement="top">
+                                                <i class="bi bi-power"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+    
+    @if (Model != null && Model.Any())
+    {
+        <div class="card-footer-modern d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-info-circle-fill me-2 text-primary"></i>
+                <span id="rowCount" class="text-primary">
+                    @if (!string.IsNullOrEmpty(ViewBag.SearchTerm))
+                    {
+                        <text>Found <strong>@Model.Count()</strong> patient(s) for "<strong>@ViewBag.SearchTerm</strong>"</text>
+                    }
+                    else if (ViewBag.IsActiveView == true)
+                    {
+                        <text>Showing <strong>@Model.Count()</strong> active patients</text>
+                    }
+                    else
+                    {
+                        <text>Total: <strong>@Model.Count()</strong> patients • Active: <strong class="text-success">@Model.Count(p => p.IsActive)</strong> • Inactive: <strong class="text-secondary">@Model.Count(p => !p.IsActive)</strong></text>
+                    }
+                </span>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-muted">
+                    <i class="bi bi-clock me-1"></i>
+                    <small>Updated: @DateTime.Now.ToString("hh:mm tt")</small>
+                </span>
+                <a asp-action="ExportCsv" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-download me-1"></i> Export CSV
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Initialize DataTable with enhanced features
+            if ($('#patientsTable').length) {
+                const table = $('#patientsTable').DataTable({
+                    pageLength: 10,
+                    responsive: true,
+                    order: [[0, 'desc']],
+                    language: {
+                        search: '<i class="bi bi-search me-2"></i>Search patients:',
+                        lengthMenu: '<i class="bi bi-list me-2"></i>Show _MENU_ patients',
+                        info: 'Showing _START_ to _END_ of _TOTAL_ patients',
+                        infoEmpty: 'No patients found',
+                        infoFiltered: '(filtered from _MAX_ total patients)',
+                        zeroRecords: 'No matching patients found',
+                        paginate: {
+                            previous: '<i class="bi bi-chevron-left"></i>',
+                            next: '<i class="bi bi-chevron-right"></i>'
+                        }
+                    },
+                    dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>' +
+                         '<"row"<"col-sm-12"tr>>' +
+                         '<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
+                    initComplete: function() {
+                        // Add modern styling to DataTable elements
+                        $('.dataTables_wrapper').addClass('modern-card');
+                        $('.dataTables_wrapper').css('border-radius', '24px');
+                        $('.dataTables_length select').addClass('form-select');
+                        $('.dataTables_filter input').addClass('form-control');
+                        $('.dataTables_filter input').attr('placeholder', 'Search in table...');
+                        $('.dataTables_paginate .paginate_button').addClass('btn btn-outline-primary btn-sm');
+                        
+                        // Update row count
+                        updateRowCount();
+                    },
+                    drawCallback: function() {
+                        updateRowCount();
+                    }
+                });
+                
+                function updateRowCount() {
+                    const filtered = table.rows({ search: 'applied' }).count();
+                    const total = table.rows().count();
+                    const active = table.rows({ search: 'applied' }).nodes().to$().filter(function() {
+                        return $(this).find('.badge-active').length > 0;
+                    }).length;
+                    const inactive = filtered - active;
+                    
+                    $('#rowCount').html(
+                        `Showing <strong>${filtered}</strong> of <strong>${total}</strong> patients • ` +
+                        `<span class="text-success">${active} active</span> • ` +
+                        `<span class="text-secondary">${inactive} inactive</span>`
+                    );
+                }
+            }
+
+            // Search form handling
+            $('#searchInput').on('keypress', function(e) {
+                if (e.keyCode === 13) {
+                    e.preventDefault();
+                    $('#searchForm').submit();
+                }
+            });
+
+            // Clear search button
+            $('#clearSearch').on('click', function() {
+                $('#searchInput').val('');
+                $('#searchForm').submit();
+            });
+
+            // Confirm before deactivating
+            $('form[asp-action="ToggleStatus"] button').on('click', function(e) {
+                const isActive = $(this).hasClass('action-btn-delete');
+                const action = isActive ? 'deactivate' : 'activate';
+                const patientName = $(this).closest('tr').find('.fw-bold.text-dark').text();
+                
+                if (!confirm(`Are you sure you want to ${action} patient "${patientName}"?`)) {
+                    e.preventDefault();
+                }
+            });
+
+            // Initialize tooltips
+            $('[data-bs-toggle="tooltip"]').tooltip();
+
+            // Add hover animations
+            $('.patient-avatar').hover(
+                function() {
+                    $(this).css('transform', 'scale(1.1) rotate(5deg)');
+                },
+                function() {
+                    $(this).css('transform', 'scale(1) rotate(0deg)');
+                }
+            );
+
+            // Add filter functionality for DataTable
+            if ($('#patientsTable').length) {
+                $('#filterActive').on('click', function() {
+                    table.column(6).search('Active').draw();
+                    updateActiveFilter('active');
+                });
+                
+                $('#filterInactive').on('click', function() {
+                    table.column(6).search('Inactive').draw();
+                    updateActiveFilter('inactive');
+                });
+                
+                $('a[asp-action="Index"]').on('click', function() {
+                    table.column(6).search('').draw();
+                    updateActiveFilter('all');
+                });
+                
+                function updateActiveFilter(filter) {
+                    $('.filter-btn').removeClass('active');
+                    if (filter === 'all') {
+                        $('a[asp-action="Index"]').addClass('active');
+                    } else if (filter === 'active') {
+                        $('#filterActive').addClass('active');
+                    } else if (filter === 'inactive') {
+                        $('#filterInactive').addClass('active');
+                    }
+                }
+            }
+
+            // Add animation to stats cards
+            $('.stats-card').each(function(index) {
+                $(this).css('animation-delay', `${index * 0.1}s`);
+                $(this).addClass('animate__animated animate__fadeInUp');
+            });
+
+            // Add click animation to action buttons
+            $('.action-btn').on('click', function(e) {
+                $(this).css('transform', 'scale(0.95)');
+                setTimeout(() => {
+                    $(this).css('transform', '');
+                }, 200);
+            });
+
+            // Auto-refresh every 5 minutes
+            setInterval(() => {
+                location.reload();
+            }, 300000);
+        });
+    </script>
+}

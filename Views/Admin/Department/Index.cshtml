@@ -1,0 +1,1024 @@
+@model List<HIS_V3.Data.DTOs.DepartmentResponseDto>
+@{
+    ViewData["Title"] = "Departments";
+    Layout = "_AdminLayout";
+}
+
+<style>
+    :root {
+        --sidebar-blue: #1e3a8a;
+        --primary-blue: #3B82F6;
+        --secondary-blue: #1D4ED8;
+        --light-blue: #EFF6FF;
+        --dark-blue: #1E40AF;
+        --success-green: #13a172;
+        --info-cyan: #06B6D4;
+        --warning-orange: #F59E0B;
+        --danger-red: #EF4444;
+        --card-shadow: 0 4px 20px rgba(59, 130, 246, 0.1);
+        --hover-shadow: 0 8px 30px rgba(59, 130, 246, 0.15);
+    }
+
+    /* Header Styling */
+    .department-header {
+        background: linear-gradient(135deg, var(--sidebar-blue) 0%, var(--dark-blue) 100%);
+        border-radius: 16px;
+        padding: 2.5rem;
+        color: white;
+        margin-bottom: 2rem;
+        box-shadow: var(--card-shadow);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .department-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+    }
+
+    .department-header h1 {
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        font-size: 2rem;
+    }
+
+    .department-header .header-subtitle {
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 0;
+        font-size: 1.1rem;
+    }
+
+    /* Action Button Styling */
+    .btn-modern {
+        border-radius: 12px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+
+    .btn-modern-success {
+        background: linear-gradient(135deg, var(--success-green), #34D399);
+        border-color: transparent;
+        color: white;
+    }
+
+    .btn-modern-success:hover {
+        background: linear-gradient(135deg, #059669, #10B981);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        color: white;
+    }
+
+    .btn-modern-info {
+        background: linear-gradient(135deg, var(--info-cyan), #22D3EE);
+        border-color: transparent;
+        color: white;
+    }
+
+    .btn-modern-info:hover {
+        background: linear-gradient(135deg, #0891b2, #06b6d4);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(6, 182, 212, 0.3);
+        color: white;
+    }
+
+    .btn-modern-primary {
+        background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+        border-color: transparent;
+        color: white;
+    }
+
+    .btn-modern-primary:hover {
+        background: linear-gradient(135deg, #2563EB, #1D4ED8);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+        color: white;
+    }
+
+    /* Card Styling */
+    .modern-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: var(--card-shadow);
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .modern-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--hover-shadow);
+        border-color: var(--primary-blue);
+    }
+
+    .modern-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary-blue), var(--dark-blue));
+        border-radius: 16px 16px 0 0;
+    }
+
+    .card-header-modern {
+        background: linear-gradient(135deg, var(--sidebar-blue), var(--dark-blue));
+        border: none;
+        padding: 1.5rem 2rem;
+        color: white;
+    }
+
+    .card-header-modern h5 {
+        color: white;
+        font-weight: 600;
+        margin: 0;
+        font-size: 1.25rem;
+    }
+
+    /* Table Styling */
+    .modern-table {
+        border-collapse: separate;
+        border-spacing: 0;
+        width: 100%;
+        margin-bottom: 0;
+    }
+
+    .modern-table thead th {
+        background: linear-gradient(135deg, var(--sidebar-blue), var(--dark-blue));
+        color: white;
+        font-weight: 600;
+        border: none;
+        padding: 1.25rem 1.5rem;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+    .modern-table thead th:first-child {
+        border-top-left-radius: 12px;
+    }
+
+    .modern-table thead th:last-child {
+        border-top-right-radius: 12px;
+    }
+
+    .modern-table tbody tr {
+        transition: all 0.2s ease;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .modern-table tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    .modern-table tbody tr:hover {
+        background-color: #f8fafc;
+        transform: translateX(5px);
+    }
+
+    .modern-table tbody td {
+        padding: 1.25rem 1.5rem;
+        vertical-align: middle;
+        color: #475569;
+        font-weight: 500;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    /* Badge Styling */
+    .badge-modern {
+        border-radius: 20px;
+        padding: 0.5rem 1rem;
+        font-weight: 600;
+        font-size: 0.85rem;
+        letter-spacing: 0.3px;
+    }
+
+    .badge-code {
+        background: linear-gradient(135deg, var(--primary-blue), var(--dark-blue));
+        color: white;
+        box-shadow: 0 2px 10px rgba(59, 130, 246, 0.2);
+    }
+
+    .badge-active {
+        background: linear-gradient(135deg, var(--success-green), #34D399);
+        color: white;
+        box-shadow: 0 2px 10px rgba(16, 185, 129, 0.2);
+    }
+
+    .badge-inactive {
+        background: linear-gradient(135deg, #64748b, #94a3b8);
+        color: white;
+        box-shadow: 0 2px 10px rgba(100, 116, 139, 0.2);
+    }
+
+    .badge-staff-count {
+        background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+        color: var(--dark-blue);
+        border: 1px solid #bae6fd;
+    }
+
+    /* Action Buttons Group */
+    .action-group {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .action-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        font-size: 1.1rem;
+        text-decoration: none;
+    }
+
+    .action-btn-view {
+        background: linear-gradient(135deg, var(--info-cyan), #22D3EE);
+        color: white;
+    }
+
+    .action-btn-view:hover {
+        background: linear-gradient(135deg, #0891b2, #06b6d4);
+        transform: scale(1.1);
+        box-shadow: 0 5px 15px rgba(6, 182, 212, 0.3);
+    }
+
+    .action-btn-edit {
+        background: linear-gradient(135deg, var(--warning-orange), #FBBF24);
+        color: white;
+    }
+
+    .action-btn-edit:hover {
+        background: linear-gradient(135deg, #d97706, #f59e0b);
+        transform: scale(1.1);
+        box-shadow: 0 5px 15px rgba(245, 158, 11, 0.3);
+    }
+
+    /* Empty State */
+    .empty-state {
+        padding: 4rem 2rem;
+        text-align: center;
+        background: #f8fafc;
+        border-radius: 16px;
+    }
+
+    .empty-state-icon {
+        font-size: 3rem;
+        color: #cbd5e1;
+        margin-bottom: 1.5rem;
+    }
+
+    .empty-state-title {
+        color: #475569;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+    }
+
+    .empty-state-text {
+        color: #94a3b8;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Alert Styling */
+    .alert-modern {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        padding: 1.25rem 1.5rem;
+    }
+
+    .alert-success-modern {
+        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+        color: #065f46;
+        border-left: 4px solid var(--success-green);
+    }
+
+    .alert-danger-modern {
+        background: linear-gradient(135deg, #fee2e2, #fecaca);
+        color: #991b1b;
+        border-left: 4px solid var(--danger-red);
+    }
+
+    .alert-info-modern {
+        background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+        color: #075985;
+        border-left: 4px solid var(--primary-blue);
+    }
+
+    /* Footer Styling */
+    .card-footer-modern {
+        background: #f8fafc;
+        border-top: 1px solid #e2e8f0;
+        padding: 1.25rem 2rem;
+        color: #64748b;
+        font-weight: 600;
+        border-radius: 0 0 16px 16px;
+    }
+
+    /* Search Box */
+    .search-box {
+        position: relative;
+        max-width: 400px;
+    }
+
+    .search-box form {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .search-box input {
+        padding-left: 2.5rem;
+        border-radius: 12px;
+        border: 2px solid #e2e8f0;
+        transition: all 0.3s ease;
+        flex: 1;
+    }
+
+    .search-box input:focus {
+        border-color: var(--primary-blue);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .search-box i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        z-index: 2;
+    }
+
+    .search-box .btn-modern {
+        height: calc(100% - 4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.75rem 1.25rem;
+        border-radius: 12px;
+    }
+
+    /* Status Indicator */
+    .status-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .status-dot-active {
+        background: var(--success-green);
+        box-shadow: 0 0 0 3px rgba(19, 161, 114, 0.2);
+    }
+
+    .status-dot-inactive {
+        background: #94a3b8;
+        box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.2);
+    }
+
+    /* Manager Avatar */
+    .manager-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-blue), var(--dark-blue));
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    /* Department Stats Cards */
+    .stats-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+    }
+
+    .stats-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--card-shadow);
+        border-color: var(--primary-blue);
+    }
+
+    .stats-card-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+    }
+
+    .stats-card-icon-blue {
+        background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+        color: var(--primary-blue);
+    }
+
+    .stats-card-icon-green {
+        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+        color: var(--success-green);
+    }
+
+    .stats-card-number {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 0.25rem;
+    }
+
+    .stats-card-label {
+        color: #64748b;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .quick-action-btn {
+        padding: 0.75rem 1.25rem;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        background: white;
+        color: #475569;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 500;
+    }
+
+    .quick-action-btn:hover {
+        border-color: var(--primary-blue);
+        color: var(--primary-blue);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+    }
+
+    /* Responsive adjustments */
+   
+</style>
+
+<div class="department-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h2 mb-2"><i class="bi bi-buildings me-2"></i>Departments Management</h1>
+            <p class="header-subtitle mb-0">Manage hospital departments, staff allocation, and department details</p>
+        </div>
+        <div class="text-end">
+            <a asp-action="Create" class="btn btn-modern btn-modern-success">
+                <i class="bi bi-plus-lg me-1"></i> Add New Department
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Overview -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-card-icon stats-card-icon-blue">
+                <i class="bi bi-buildings fs-4"></i>
+            </div>
+            <div class="stats-card-number">@Model?.Count()</div>
+            <div class="stats-card-label">Total Departments</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-card-icon stats-card-icon-green">
+                <i class="bi bi-person-check fs-4"></i>
+            </div>
+            <div class="stats-card-number">@Model?.Where(d => !string.IsNullOrEmpty(d.ManagerName))?.Count()</div>
+            <div class="stats-card-label">Departments with Managers</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-card-icon stats-card-icon-blue">
+                <i class="bi bi-people fs-4"></i>
+            </div>
+            <div class="stats-card-number">@Model?.Sum(d => d.StaffCount)</div>
+            <div class="stats-card-label">Total Staff</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-card-icon stats-card-icon-green">
+                <i class="bi bi-check-circle fs-4"></i>
+            </div>
+            <div class="stats-card-number">@Model?.Where(d => d.IsActive)?.Count()</div>
+            <div class="stats-card-label">Active Departments</div>
+        </div>
+    </div>
+</div>
+
+<div class="modern-card">
+    <div class="card-header-modern d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="bi bi-list-task me-2"></i>All Departments
+        </h5>
+        <div class="quick-actions">
+            <a asp-action="Create" class="quick-action-btn">
+                <i class="bi bi-plus"></i> New
+            </a>
+            <a href="#" class="quick-action-btn" id="exportBtn">
+                <i class="bi bi-download"></i> Export
+            </a>
+            <a asp-action="Index" class="quick-action-btn">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </a>
+        </div>
+    </div>
+    
+    <div class="card-body p-4">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success-modern alert-modern alert-dismissible fade show mb-4" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger-modern alert-modern alert-dismissible fade show mb-4" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <!-- Search and Filter Section -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="search-box">
+                    <form method="get" asp-action="Search" id="searchForm">
+                        <i class="bi bi-search"></i>
+                        <input type="text" class="form-control" 
+                               name="searchTerm" 
+                               placeholder="Search departments..." 
+                               value="@ViewBag.SearchTerm"
+                               id="searchInput">
+                        <button type="submit" class="btn btn-modern btn-modern-info">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-md-6 text-end">
+                <div class="btn-group" role="group">
+                    <a asp-action="Index" class="btn @(string.IsNullOrEmpty(ViewBag.SearchTerm) ? "btn-primary" : "btn-outline-primary")">
+                        <i class="bi bi-folder2-open me-1"></i> All
+                    </a>
+                    <button type="button" class="btn btn-outline-success" id="filterActive">
+                        <i class="bi bi-check-circle me-1"></i> Active
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" id="filterInactive">
+                        <i class="bi bi-x-circle me-1"></i> Inactive
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(ViewBag.SearchTerm))
+        {
+            <div class="alert alert-info-modern alert-modern mb-4">
+                <i class="bi bi-search me-2"></i>
+                Search results for: <strong>"@ViewBag.SearchTerm"</strong> - 
+                Found @Model.Count() department(s)
+                <a asp-action="Index" class="float-end text-decoration-none">
+                    <i class="bi bi-x-circle me-1"></i> Clear Search
+                </a>
+            </div>
+        }
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                    <i class="bi bi-buildings"></i>
+                </div>
+                <h4 class="empty-state-title">No Departments Found</h4>
+                <p class="empty-state-text">
+                    @if (!string.IsNullOrEmpty(ViewBag.SearchTerm))
+                    {
+                        <text>No departments found for "@ViewBag.SearchTerm".</text>
+                    }
+                    else
+                    {
+                        <text>You haven't added any departments yet. Start by creating your first one.</text>
+                    }
+                </p>
+                <a asp-action="Create" class="btn btn-modern btn-modern-success">
+                    <i class="bi bi-plus-lg me-1"></i> Create First Department
+                </a>
+                @if (!string.IsNullOrEmpty(ViewBag.SearchTerm))
+                {
+                    <a asp-action="Index" class="btn btn-modern btn-modern-info mt-2">
+                        <i class="bi bi-arrow-left me-1"></i> Back to All Departments
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="modern-table" id="departmentsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Code</th>
+                            <th>Name</th>
+                            <th>Manager</th>
+                            <th>Staff</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var dept in Model)
+                        {
+                            <tr data-status="@(dept.IsActive ? "active" : "inactive")">
+                                <td class="fw-bold">
+                                    <span class="text-muted">#</span>@dept.DepartmentID
+                                </td>
+                                <td>
+                                    <span class="badge badge-modern badge-code">
+                                        <i class="bi bi-hash me-1"></i>@dept.DepartmentCode
+                                    </span>
+                                </td>
+                                <td class="fw-semibold">
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-2">
+                                            <i class="bi bi-building text-primary"></i>
+                                        </div>
+                                        <div>
+                                            @dept.DepartmentName
+                                            @if (dept.IsActive)
+                                            {
+                                                <small class="d-block text-muted" style="font-size: 0.8rem;">
+                                                    <i class="bi bi-check-circle text-success me-1"></i>Operational
+                                                </small>
+                                            }
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(dept.ManagerName))
+                                    {
+                                        <div class="d-flex align-items-center">
+                                            <div class="manager-avatar me-2">
+                                                @dept.ManagerName.Substring(0, 1).ToUpper()
+                                            </div>
+                                            <div>
+                                                <div class="fw-medium">@dept.ManagerName</div>
+                                                <small class="text-muted">Manager</small>
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted fst-italic">
+                                            <i class="bi bi-person-x me-1"></i>Vacant
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <span class="badge badge-modern badge-staff-count me-2">
+                                            <i class="bi bi-people me-1"></i>@dept.StaffCount
+                                        </span>
+                                        @if (dept.StaffCount > 0)
+                                        {
+                                            <small class="text-success">
+                                                <i class="bi bi-arrow-up-right"></i>
+                                            </small>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="status-indicator">
+                                        <span class="status-dot @(dept.IsActive ? "status-dot-active" : "status-dot-inactive")"></span>
+                                        @if (dept.IsActive)
+                                        {
+                                            <span class="badge badge-modern badge-active">
+                                                Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-modern badge-inactive">
+                                                Inactive
+                                            </span>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-column">
+                                        <span class="fw-semibold">@dept.CreatedAt.ToString("dd MMM yyyy")</span>
+                                        <small class="text-muted">@dept.CreatedAt.ToString("hh:mm tt")</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="action-group">
+                                        <a asp-action="Details" asp-route-id="@dept.DepartmentID" 
+                                           class="action-btn action-btn-view" title="View Details">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@dept.DepartmentID" 
+                                           class="action-btn action-btn-edit" title="Edit">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+    
+    @if (Model != null && Model.Any())
+    {
+        <div class="card-footer-modern d-flex justify-content-between align-items-center">
+            <div>
+                <i class="bi bi-info-circle me-1"></i>
+                <span id="rowCount">
+                    @if (!string.IsNullOrEmpty(ViewBag.SearchTerm))
+                    {
+                        <text>Found @Model.Count() department(s) for "@ViewBag.SearchTerm"</text>
+                    }
+                    else
+                    {
+                        <text>Total: @Model.Count() department(s) • Active: @Model.Where(d => d.IsActive).Count() • Staff: @Model.Sum(d => d.StaffCount)</text>
+                    }
+                </span>
+            </div>
+            <div>
+                <span class="text-muted">
+                    <i class="bi bi-clock me-1"></i>
+                    Last updated: @DateTime.Now.ToString("hh:mm tt")
+                </span>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            const isSearchPage = @(ViewBag.SearchTerm != null ? "true" : "false");
+            
+            // Initialize DataTable only if we're NOT on a search results page
+            if ($('#departmentsTable').length && !isSearchPage) {
+                const table = $('#departmentsTable').DataTable({
+                    pageLength: 10,
+                    responsive: true,
+                    order: [[0, 'desc']],
+                    language: {
+                        search: '<i class="bi bi-search me-2"></i>Search in table:',
+                        lengthMenu: 'Show _MENU_ entries',
+                        info: 'Showing _START_ to _END_ of _TOTAL_ entries',
+                        paginate: {
+                            previous: '<i class="bi bi-chevron-left"></i>',
+                            next: '<i class="bi bi-chevron-right"></i>'
+                        }
+                    },
+                    dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>' +
+                         '<"row"<"col-sm-12"tr>>' +
+                         '<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
+                    initComplete: function() {
+                        // Add modern styling to DataTable elements
+                        $('.dataTables_wrapper').addClass('modern-card');
+                        $('.dataTables_length select').addClass('form-select-modern');
+                        $('.dataTables_filter input').addClass('form-control-modern');
+                        $('.dataTables_paginate .paginate_button').addClass('btn-modern');
+                        
+                        // Update row count
+                        updateRowCount();
+                    }
+                });
+                
+                // Filter buttons for DataTable
+                $('#filterActive').on('click', function() {
+                    table.column(5).search('Active').draw();
+                    updateRowCount();
+                    updateActiveFilter('active');
+                });
+                
+                $('#filterInactive').on('click', function() {
+                    table.column(5).search('Inactive').draw();
+                    updateRowCount();
+                    updateActiveFilter('inactive');
+                });
+                
+                // Clear filter when clicking All button
+                $('a[asp-action="Index"]').on('click', function() {
+                    table.column(5).search('').draw();
+                    updateRowCount();
+                    updateActiveFilter('all');
+                });
+                
+                function updateRowCount() {
+                    const filtered = table.rows({ search: 'applied' }).count();
+                    const total = table.rows().count();
+                    const active = table.column(5).search('Active').rows({ search: 'applied' }).count();
+                    const inactive = table.column(5).search('Inactive').rows({ search: 'applied' }).count();
+                    
+                    $('#rowCount').text(`Showing ${filtered} of ${total} departments • Active: ${active} • Inactive: ${inactive}`);
+                }
+                
+                function updateActiveFilter(filter) {
+                    // Reset all buttons
+                    $('.btn-group .btn').removeClass('btn-primary').addClass('btn-outline-primary');
+                    $('.btn-group .btn-success').removeClass('btn-success').addClass('btn-outline-success');
+                    $('.btn-group .btn-secondary').removeClass('btn-secondary').addClass('btn-outline-secondary');
+                    
+                    // Activate selected filter
+                    if (filter === 'all') {
+                        $('a[asp-action="Index"]').removeClass('btn-outline-primary').addClass('btn-primary');
+                    } else if (filter === 'active') {
+                        $('#filterActive').removeClass('btn-outline-success').addClass('btn-success');
+                    } else if (filter === 'inactive') {
+                        $('#filterInactive').removeClass('btn-outline-secondary').addClass('btn-secondary');
+                    }
+                }
+            } else if (isSearchPage) {
+                // On search results page, add simple client-side filtering
+                $('#filterActive').on('click', function() {
+                    filterTableRows('active');
+                    updateActiveFilter('active');
+                });
+                
+                $('#filterInactive').on('click', function() {
+                    filterTableRows('inactive');
+                    updateActiveFilter('inactive');
+                });
+                
+                $('a[asp-action="Index"]').on('click', function() {
+                    filterTableRows('all');
+                    updateActiveFilter('all');
+                });
+                
+                function filterTableRows(filter) {
+                    $('#departmentsTable tbody tr').each(function() {
+                        const status = $(this).data('status');
+                        if (filter === 'all' || status === filter) {
+                            $(this).show();
+                        } else {
+                            $(this).hide();
+                        }
+                    });
+                    updateSearchResultCount(filter);
+                }
+                
+                function updateSearchResultCount(filter) {
+                    let visibleCount = 0;
+                    let activeCount = 0;
+                    let inactiveCount = 0;
+                    let totalCount = 0;
+                    
+                    $('#departmentsTable tbody tr').each(function() {
+                        totalCount++;
+                        const status = $(this).data('status');
+                        if (status === 'active') activeCount++;
+                        if (status === 'inactive') inactiveCount++;
+                        
+                        if (filter === 'all' || status === filter) {
+                            visibleCount++;
+                        }
+                    });
+                    
+                    let filterText = '';
+                    if (filter === 'active') {
+                        filterText = ' (Active only)';
+                    } else if (filter === 'inactive') {
+                        filterText = ' (Inactive only)';
+                    }
+                    
+                    $('#rowCount').text(`Found ${visibleCount} department(s) for "@ViewBag.SearchTerm"${filterText}`);
+                }
+                
+                function updateActiveFilter(filter) {
+                    // Reset all buttons
+                    $('.btn-group .btn').removeClass('btn-primary').addClass('btn-outline-primary');
+                    $('.btn-group .btn-success').removeClass('btn-success').addClass('btn-outline-success');
+                    $('.btn-group .btn-secondary').removeClass('btn-secondary').addClass('btn-outline-secondary');
+                    
+                    // Activate selected filter
+                    if (filter === 'all') {
+                        $('a[asp-action="Index"]').removeClass('btn-outline-primary').addClass('btn-primary');
+                    } else if (filter === 'active') {
+                        $('#filterActive').removeClass('btn-outline-success').addClass('btn-success');
+                    } else if (filter === 'inactive') {
+                        $('#filterInactive').removeClass('btn-outline-secondary').addClass('btn-secondary');
+                    }
+                }
+            }
+            
+            // Handle Enter key in search input
+            $('#searchInput').on('keypress', function(e) {
+                if (e.keyCode === 13) {
+                    e.preventDefault();
+                    $('#searchForm').submit();
+                }
+            });
+            
+            // Add hover effect to table rows
+            $('#departmentsTable tbody').on('mouseenter', 'tr', function() {
+                $(this).css('transform', 'translateX(5px)');
+            }).on('mouseleave', 'tr', function() {
+                $(this).css('transform', 'translateX(0)');
+            });
+            
+            // Export button functionality
+            $('#exportBtn').on('click', function(e) {
+                e.preventDefault();
+                
+                // Show loading state
+                const originalText = $(this).html();
+                $(this).html('<i class="bi bi-hourglass-split me-1"></i> Exporting...');
+                $(this).prop('disabled', true);
+                
+                // Simulate export process
+                setTimeout(() => {
+                    // Show success message
+                    const alert = $(`
+                        <div class="alert alert-success-modern alert-modern alert-dismissible fade show mb-4" role="alert">
+                            <i class="bi bi-check-circle-fill me-2"></i> Departments exported successfully!
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    `);
+                    
+                    // Insert alert
+                    $('.modern-card .card-body').prepend(alert);
+                    
+                    // Hide alert after 3 seconds
+                    setTimeout(() => {
+                        alert.alert('close');
+                    }, 3000);
+                    
+                    // Reset button
+                    $(this).html(originalText);
+                    $(this).prop('disabled', false);
+                }, 1500);
+            });
+            
+            // Update time every minute
+            function updateTime() {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString('en-US', { 
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    hour12: true 
+                });
+                $('.card-footer-modern .text-muted').html(
+                    `<i class="bi bi-clock me-1"></i>Last updated: ${timeString}`
+                );
+            }
+            
+            setInterval(updateTime, 60000);
+            
+            // Add animation to stats cards
+            $('.stats-card').each(function(index) {
+                $(this).css('animation-delay', `${index * 0.1}s`);
+                $(this).addClass('animate__animated animate__fadeInUp');
+            });
+        });
+    </script>
+}

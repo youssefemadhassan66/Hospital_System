@@ -1,0 +1,772 @@
+<!-- Views/Admin/Dashboard.cshtml -->
+@model HIS_V3.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Administrator Dashboard";
+    Layout = "_AdminLayout";
+}
+
+<style>
+    :root {
+        --sidebar-blue: #1e3a8a;
+        --primary-blue: #3B82F6;
+        --secondary-blue: #1D4ED8;
+        --light-blue: #EFF6FF;
+        --dark-blue: #1E40AF;
+        --success-green: #10B981;
+        --info-cyan: #06B6D4;
+        --warning-orange: #F59E0B;
+        --danger-red: #EF4444;
+        --card-shadow: 0 4px 20px rgba(59, 130, 246, 0.1);
+        --hover-shadow: 0 8px 30px rgba(59, 130, 246, 0.15);
+    }
+
+    /* Welcome Header */
+    .welcome-header {
+        background: linear-gradient(135deg, var(--sidebar-blue) 0%, var(--dark-blue) 100%);
+        border-radius: 16px;
+        padding: 2.5rem;
+        color: white;
+        margin-bottom: 2.5rem;
+        box-shadow: var(--card-shadow);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .welcome-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+    }
+
+    .welcome-header h1 {
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        font-size: 2rem;
+    }
+
+    .welcome-header p {
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 0;
+        font-size: 1.1rem;
+    }
+
+    /* Modern Card Styling */
+    .stats-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.75rem;
+        box-shadow: var(--card-shadow);
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+    }
+
+    .stats-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--hover-shadow);
+        border-color: var(--primary-blue);
+    }
+
+    .stats-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary-blue), var(--dark-blue));
+        border-radius: 16px 16px 0 0;
+    }
+
+    .stats-card.border-primary::before {
+        background: linear-gradient(90deg, var(--primary-blue), #60A5FA);
+    }
+
+    .stats-card.border-success::before {
+        background: linear-gradient(90deg, var(--success-green), #34D399);
+    }
+
+    .stats-card.border-info::before {
+        background: linear-gradient(90deg, var(--info-cyan), #22D3EE);
+    }
+
+    .stats-card.border-warning::before {
+        background: linear-gradient(90deg, var(--warning-orange), #FBBF24);
+    }
+
+    .card-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        color: white;
+        background: linear-gradient(135deg, var(--primary-blue), var(--dark-blue));
+        margin-left: auto;
+    }
+
+    .stats-card.border-success .card-icon {
+        background: linear-gradient(135deg, var(--success-green), #059669);
+    }
+
+    .stats-card.border-info .card-icon {
+        background: linear-gradient(135deg, var(--info-cyan), #0891b2);
+    }
+
+    .stats-card.border-warning .card-icon {
+        background: linear-gradient(135deg, var(--warning-orange), #d97706);
+    }
+
+    .stats-card h3 {
+        font-weight: 700;
+        color: var(--dark-blue);
+        margin: 0.75rem 0;
+        font-size: 2.25rem;
+    }
+
+    .stats-card h6 {
+        color: #64748b;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .stats-card small {
+        color: #94a3b8;
+        font-size: 0.85rem;
+    }
+
+    /* Quick Actions */
+    .quick-actions-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: var(--card-shadow);
+        border: 1px solid #e2e8f0;
+        margin-bottom: 1.5rem;
+    }
+
+    .quick-actions-card .card-header {
+        background: linear-gradient(135deg, var(--sidebar-blue), var(--dark-blue));
+        border: none;
+        padding: 1.5rem 2rem;
+    }
+
+    .quick-actions-card .card-header h5 {
+        color: white;
+        font-weight: 600;
+        margin: 0;
+        font-size: 1.25rem;
+    }
+
+    .quick-actions-card .card-header i {
+        color: rgba(255, 255, 255, 0.95);
+        font-size: 1.2rem;
+    }
+
+    .quick-action-btn {
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 1.75rem 1.25rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        color: var(--dark-blue);
+    }
+
+    .quick-action-btn:hover {
+        border-color: var(--primary-blue);
+        background: var(--light-blue);
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(59, 130, 246, 0.15);
+        text-decoration: none;
+    }
+
+    .quick-action-btn i {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, var(--primary-blue), var(--dark-blue));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .quick-action-btn .btn-title {
+        font-weight: 600;
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+        color: var(--dark-blue);
+    }
+
+    .quick-action-btn .btn-desc {
+        color: #64748b;
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    /* Recent Activities */
+    .recent-activities-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: var(--card-shadow);
+        border: 1px solid #e2e8f0;
+        margin-top: 1.5rem;
+    }
+
+    .recent-activities-card .card-header {
+        background: white;
+        border-bottom: 2px solid var(--light-blue);
+        padding: 1.5rem 2rem;
+    }
+
+    .recent-activities-card .card-header h5 {
+        color: var(--dark-blue);
+        font-weight: 600;
+        margin: 0;
+        font-size: 1.25rem;
+    }
+
+    .recent-activities-card .card-header i {
+        color: var(--primary-blue);
+    }
+
+    .activity-item {
+        padding: 1.25rem 2rem;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        align-items: center;
+        transition: background 0.2s ease;
+    }
+
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+
+    .activity-item:hover {
+        background: #f8fafc;
+    }
+
+    .activity-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1.25rem;
+        flex-shrink: 0;
+        font-size: 1.2rem;
+    }
+
+    .activity-icon.success {
+        background: linear-gradient(135deg, var(--success-green), #34D399);
+        color: white;
+    }
+
+    .activity-icon.info {
+        background: linear-gradient(135deg, var(--info-cyan), #22D3EE);
+        color: white;
+    }
+
+    .activity-icon.warning {
+        background: linear-gradient(135deg, var(--warning-orange), #FBBF24);
+        color: white;
+    }
+
+    .activity-icon.error {
+        background: linear-gradient(135deg, var(--danger-red), #F87171);
+        color: white;
+    }
+
+    .activity-content {
+        flex: 1;
+    }
+
+    .activity-text {
+        color: #1F2937;
+        font-weight: 500;
+        margin: 0;
+        font-size: 1rem;
+    }
+
+    .activity-time {
+        color: #94a3b8;
+        font-size: 0.9rem;
+        margin: 0.25rem 0 0 0;
+    }
+
+    /* Right Sidebar Cards */
+    .sidebar-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: var(--card-shadow);
+        border: 1px solid #e2e8f0;
+        margin-bottom: 1.5rem;
+    }
+
+    .sidebar-card .card-header {
+        background: linear-gradient(135deg, var(--sidebar-blue), var(--dark-blue));
+        border: none;
+        padding: 1.5rem 2rem;
+    }
+
+    .sidebar-card .card-header h5 {
+        color: white;
+        font-weight: 600;
+        margin: 0;
+        font-size: 1.25rem;
+    }
+
+    .sidebar-card .card-header i {
+        color: rgba(255, 255, 255, 0.95);
+    }
+
+    .sidebar-card .card-body {
+        padding: 2rem;
+    }
+
+    .stats-progress {
+        margin-bottom: 1.75rem;
+    }
+
+    .stats-progress:last-child {
+        margin-bottom: 0;
+    }
+
+    .stats-progress .progress-label {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+    }
+
+    .stats-progress .label-text {
+        color: #475569;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+
+    .stats-progress .label-value {
+        color: var(--dark-blue);
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+
+    .progress {
+        height: 12px;
+        border-radius: 10px;
+        background: #e2e8f0;
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        border-radius: 10px;
+        background: linear-gradient(90deg, var(--primary-blue), var(--dark-blue));
+    }
+
+    .progress-bar.bg-success {
+        background: linear-gradient(90deg, var(--success-green), #059669);
+    }
+
+    .progress-bar.bg-warning {
+        background: linear-gradient(90deg, var(--warning-orange), #d97706);
+    }
+
+    .progress-bar.bg-danger {
+        background: linear-gradient(90deg, var(--danger-red), #dc2626);
+    }
+
+    /* System Status */
+    .system-status-item {
+        display: flex;
+        align-items: center;
+        padding: 1.25rem 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .system-status-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .system-status-item:first-child {
+        padding-top: 0;
+    }
+
+    .status-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1.25rem;
+        flex-shrink: 0;
+        font-size: 1.1rem;
+    }
+
+    .status-icon.online {
+        background: linear-gradient(135deg, var(--success-green), #34D399);
+        color: white;
+    }
+
+    .status-icon.healthy {
+        background: linear-gradient(135deg, var(--primary-blue), #60A5FA);
+        color: white;
+    }
+
+    .status-icon.warning {
+        background: linear-gradient(135deg, var(--warning-orange), #FBBF24);
+        color: white;
+    }
+
+    .status-label {
+        color: #475569;
+        font-weight: 600;
+        margin: 0;
+        font-size: 1rem;
+    }
+
+    .status-value {
+        color: var(--dark-blue);
+        font-weight: 700;
+        margin: 0;
+        font-size: 1.1rem;
+    }
+
+    /* Time Display */
+    .time-display {
+        background: rgba(255, 255, 255, 0.15);
+        padding: 0.85rem 1.25rem;
+        border-radius: 12px;
+        display: inline-block;
+        backdrop-filter: blur(10px);
+    }
+
+    .time-display i {
+        color: rgba(255, 255, 255, 0.95);
+        font-size: 1.1rem;
+    }
+
+    .time-display span {
+        color: white;
+        font-weight: 600;
+        font-size: 1.05rem;
+    }
+
+    /* Responsive */
+   
+
+        .welcome-header .text-end {
+            text-align: center !important;
+            margin-top: 1.5rem;
+        }
+
+        .welcome-header h1 {
+            font-size: 1.75rem;
+        }
+
+        .stats-card {
+            padding: 1.5rem;
+        }
+
+        .stats-card h3 {
+            font-size: 2rem;
+        }
+
+        .quick-action-btn {
+            padding: 1.5rem 1rem;
+        }
+
+        .activity-item {
+            padding: 1rem 1.5rem;
+        }
+
+        .sidebar-card .card-body {
+            padding: 1.5rem;
+        }
+    }
+</style>
+
+<div class="dashboard-container">
+    <!-- Welcome Header -->
+    <div class="welcome-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="h2 mb-2">Welcome back, @Model.UserName!</h1>
+                <p class="mb-0">Here's your dashboard overview for today</p>
+            </div>
+            <div class="text-end">
+                <div class="time-display">
+                    <i class="bi bi-calendar3 me-2"></i>
+                    <span>@DateTime.Now.ToString("dddd, MMMM dd, yyyy")</span>
+                </div>
+                <div class="time-display mt-2">
+                    <i class="bi bi-clock me-2"></i>
+                    <span id="currentTime">@DateTime.Now.ToString("hh:mm tt")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats Row -->
+    <div class="row mb-5 g-4">
+        <div class="col-xl-3 col-lg-6">
+            <div class="stats-card border-primary">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="text-muted">Total Users</h6>
+                        <h3 class="mb-3">@Model.TotalUsers</h3>
+                        <small class="text-muted">Active in system</small>
+                    </div>
+                    <div class="card-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>++
+        <div class="col-xl-3 col-lg-6">
+            <div class="stats-card border-success">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="text-muted">Active Staff</h6>
+                        <h3 class="mb-3">@Model.ActiveStaff</h3>
+                        <small class="text-muted">Currently working</small>
+                    </div>
+                    <div class="card-icon">
+                        <i class="bi bi-person-badge-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-lg-6">
+            <div class="stats-card border-info">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="text-muted">Specializations</h6>
+                        <h3 class="mb-3">@Model.TotalSpecializations</h3>
+                        <small class="text-muted">Medical specialties</small>
+                    </div>
+                    <div class="card-icon">
+                        <i class="bi bi-capsule-pill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-lg-6">
+            <div class="stats-card border-warning">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="text-muted">Total Patients</h6>
+                        <h3 class="mb-3">@Model.TotalPatients</h3>
+                        <small class="text-muted">Registered patients</small>
+                    </div>
+                    <div class="card-icon">
+                        <i class="bi bi-heart-pulse-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Row -->
+    <div class="row g-4">
+        <!-- Left Column -->
+        <div class="col-lg-8">
+            <!-- Quick Actions -->
+            <div class="quick-actions-card">
+                <div class="card-header">
+                    <h5><i class="bi bi-lightning-charge-fill me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        @foreach (var action in Model.QuickActions)
+                        {
+                            <div class="col-md-4 col-sm-6">
+                                <a href="@action.ActionUrl" class="quick-action-btn">
+                                    @{
+                                        var iconClass = action.Icon.Replace("fas", "bi").Replace("fa-", "bi-");
+                                    }
+                                    <i class="@iconClass"></i>
+                                    <div class="btn-title">@action.Title</div>
+                                    <div class="btn-desc">@action.Description</div>
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activities -->
+            <div class="recent-activities-card mt-4">
+                <div class="card-header">
+                    <h5><i class="bi bi-clock-history me-2"></i>Recent Activities</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="activity-list">
+                        @foreach (var activity in Model.RecentActivities)
+                        {
+                            <div class="activity-item">
+                                <div class="activity-icon @activity.Type.ToLower()">
+                                    @{
+                                        var activityIcon = activity.Type switch
+                                        {
+                                            "Success" => "bi-check-circle",
+                                            "Info" => "bi-info-circle",
+                                            "Warning" => "bi-exclamation-triangle",
+                                            "Error" => "bi-x-circle",
+                                            _ => "bi-circle"
+                                        };
+                                    }
+                                    <i class="bi @activityIcon"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <p class="activity-text">@activity.User @activity.Activity</p>
+                                    <p class="activity-time">@activity.Timestamp.ToString("hh:mm tt")</p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-lg-4">
+            <!-- Today's Stats -->
+            <div class="sidebar-card">
+                <div class="card-header">
+                    <h5><i class="bi bi-graph-up me-2"></i>Today's Stats</h5>
+                </div>
+                <div class="card-body">
+                    <div class="stats-progress">
+                        <div class="progress-label">
+                            <span class="label-text">Monthly Revenue</span>
+                            <span class="label-value">$@Model.MonthlyRevenue.ToString("N2")</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: 65%"></div>
+                        </div>
+                    </div>
+                    <div class="stats-progress">
+                        <div class="progress-label">
+                            <span class="label-text">Bed Occupancy</span>
+                            <span class="label-value">@Model.BedOccupancyRate.ToString("N1")%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar @(Model.BedOccupancyRate > 80 ? "bg-danger" : Model.BedOccupancyRate > 60 ? "bg-warning" : "bg-success")" 
+                                 style="width: @Model.BedOccupancyRate%"></div>
+                        </div>
+                    </div>
+                    <div class="stats-progress">
+                        <div class="progress-label">
+                            <span class="label-text">Today's Appointments</span>
+                            <span class="label-value">@Model.TodayAppointments</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: @(Model.TodayAppointments == 0 ? "0" : "100")%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Status -->
+            <div class="sidebar-card">
+                <div class="card-header">
+                    <h5><i class="bi bi-server me-2"></i>System Status</h5>
+                </div>
+                <div class="card-body">
+                    <div class="system-status-item">
+                        <div class="status-icon online">
+                            <i class="bi bi-database"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <p class="status-label">Database</p>
+                            <p class="status-value">Online</p>
+                        </div>
+                    </div>
+                    <div class="system-status-item">
+                        <div class="status-icon healthy">
+                            <i class="bi bi-cpu"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <p class="status-label">Server Load</p>
+                            <p class="status-value">25%</p>
+                        </div>
+                    </div>
+                    <div class="system-status-item">
+                        <div class="status-icon warning">
+                            <i class="bi bi-hdd"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <p class="status-label">Storage</p>
+                            <p class="status-value">65% used</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer text-center bg-light">
+                    <small class="text-muted">
+                        <i class="bi bi-arrow-clockwise me-1"></i>
+                        Last updated: <span id="updateTime">@DateTime.Now.ToString("hh:mm tt")</span>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Update current time
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: true 
+            });
+            document.getElementById('currentTime').textContent = timeString;
+            
+            // Update "Last updated" time every minute
+            const lastUpdate = now.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: true 
+            });
+            document.getElementById('updateTime').textContent = lastUpdate;
+        }
+        
+        // Update every second for current time, every minute for last update
+        updateTime();
+        setInterval(updateTime, 1000);
+        
+        // Add hover effects to cards
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.stats-card, .sidebar-card, .quick-actions-card, .recent-activities-card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+}

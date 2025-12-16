@@ -1,0 +1,550 @@
+@model HIS_V3.Data.DTOs.PatientResponseDto
+@{
+    ViewData["Title"] = "Patient Details";
+    Layout = "_AdminLayout";
+}
+
+<style>
+    :root {
+        --info-cyan: #06B6D4;
+        --primary-blue: #3B82F6;
+        --success-green: #13a172;
+        --warning-orange: #F59E0B;
+        --danger-red: #EF4444;
+    }
+
+    .details-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+    }
+
+    .details-card .card-header {
+        background: linear-gradient(135deg, var(--info-cyan), #22D3EE);
+        border: none;
+        padding: 1.75rem 2rem;
+        color: white;
+    }
+
+    .details-card .card-header h5 {
+        margin: 0;
+        font-weight: 600;
+        font-size: 1.5rem;
+    }
+
+    .details-card .card-body {
+        padding: 2rem;
+    }
+
+    .patient-avatar-large {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-blue), var(--dark-blue));
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        font-weight: 600;
+        border: 5px solid white;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        border: 2px solid #e2e8f0;
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--primary-blue);
+        box-shadow: 0 8px 25px rgba(59, 130, 246, 0.15);
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        line-height: 1;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: #64748b;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .info-card {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        padding: 1.5rem;
+        height: 100%;
+    }
+
+    .info-card .card-header {
+        background: transparent;
+        border-bottom: 2px solid #f1f5f9;
+        padding: 0 0 1rem 0;
+        margin-bottom: 1rem;
+    }
+
+    .info-card .card-header h6 {
+        color: #374151;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .info-row {
+        border-bottom: 1px solid #f1f5f9;
+        padding: 0.75rem 0;
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        font-weight: 600;
+        color: #374151;
+        font-size: 0.95rem;
+        min-width: 150px;
+    }
+
+    .info-value {
+        color: #6b7280;
+        font-weight: 500;
+    }
+
+    .badge-detail {
+        border-radius: 20px;
+        padding: 0.5rem 1rem;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .action-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        font-size: 1.1rem;
+        text-decoration: none;
+    }
+
+    .action-btn-edit {
+        background: linear-gradient(135deg, var(--warning-orange), #FBBF24);
+        color: white;
+    }
+
+    .action-btn-toggle {
+        background: linear-gradient(135deg, var(--success-green), #34D399);
+        color: white;
+    }
+
+    .action-btn-delete {
+        background: linear-gradient(135deg, #F87171, #EF4444);
+        color: white;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col">
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Back to Patients
+            </a>
+        </div>
+    </div>
+
+    <div class="details-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <div class="patient-avatar-large me-4">
+                    @Model.FirstName.Substring(0, 1).ToUpper()
+                </div>
+                <div>
+                    <h5 class="mb-1">
+                        <i class="bi bi-person me-2"></i>@Model.FullName
+                        <span class="badge bg-dark ms-2">MRN: @Model.MRN</span>
+                    </h5>
+                    <p class="mb-0 opacity-75">
+                        <i class="bi bi-id-card me-1"></i>National ID: @Model.NationalID
+                        <span class="mx-2">•</span>
+                        <i class="bi bi-calendar me-1"></i>@Model.Age years old
+                        <span class="mx-2">•</span>
+                        <i class="bi bi-gender-@(Model.Gender.ToLower() == "male" ? "male" : "female") me-1"></i>@Model.Gender
+                    </p>
+                </div>
+            </div>
+            <div class="action-group">
+                <a asp-action="Edit" asp-route-id="@Model.PatientID" class="action-btn action-btn-edit me-2" title="Edit">
+                    <i class="bi bi-pencil"></i>
+                </a>
+                <form asp-action="ToggleStatus" asp-route-id="@Model.PatientID" method="post" class="d-inline me-2">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="action-btn @(Model.IsActive ? "action-btn-delete" : "action-btn-toggle")" 
+                            title="@(Model.IsActive ? "Deactivate" : "Activate")">
+                        <i class="bi bi-power"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card-body">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                    <i class="bi bi-check-circle me-2"></i> @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                    <i class="bi bi-exclamation-triangle me-2"></i> @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <!-- Stats Overview -->
+            <div class="row mb-5">
+                <div class="col-md-3 mb-3">
+                    <div class="stat-card">
+                        <div class="stat-number text-primary">@Model.Age</div>
+                        <div class="stat-label">Age</div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3 mb-3">
+                    <div class="stat-card">
+                        <div class="stat-number text-success">
+                            <i class="bi bi-droplet"></i> @Model.BloodType
+                        </div>
+                        <div class="stat-label">Blood Type</div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3 mb-3">
+                    <div class="stat-card">
+                        <div class="stat-number text-info">
+                            @Model.DateOfBirth.ToString("MMM dd")
+                        </div>
+                        <div class="stat-label">Birth Date</div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3 mb-3">
+                    <div class="stat-card">
+                        <div class="stat-number">
+                            @if (Model.IsActive)
+                            {
+                                <span class="text-success">
+                                    <i class="bi bi-check-circle"></i> Active
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-danger">
+                                    <i class="bi bi-x-circle"></i> Inactive
+                                </span>
+                            }
+                        </div>
+                        <div class="stat-label">Status</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Patient Information -->
+            <div class="row">
+                <!-- Contact Information -->
+                <div class="col-lg-4 mb-4">
+                    <div class="info-card">
+                        <div class="card-header">
+                            <h6><i class="bi bi-telephone me-2"></i>Contact Information</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="info-row d-flex">
+                                <span class="info-label">Phone:</span>
+                                <span class="info-value">@Model.PhoneNumber</span>
+                            </div>
+                            <div class="info-row d-flex">
+                                <span class="info-label">Mobile:</span>
+                                <span class="info-value">@Model.MobileNumber</span>
+                            </div>
+                            <div class="info-row d-flex">
+                                <span class="info-label">Email:</span>
+                                <span class="info-value">@Model.Email</span>
+                            </div>
+                            <div class="info-row d-flex">
+                                <span class="info-label">Address:</span>
+                                <span class="info-value">@Model.Address</span>
+                            </div>
+                            <div class="info-row d-flex">
+                                <span class="info-label">City:</span>
+                                <span class="info-value">@Model.City</span>
+                            </div>
+                            <div class="info-row d-flex">
+                                <span class="info-label">Country:</span>
+                                <span class="info-value">@Model.Country</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Medical Information -->
+                <div class="col-lg-4 mb-4">
+                    <div class="info-card">
+                        <div class="card-header">
+                            <h6><i class="bi bi-heart-pulse me-2"></i>Medical Information</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="info-row d-flex">
+                                <span class="info-label">Gender:</span>
+                                <span class="info-value">
+                                    <i class="bi bi-gender-@(Model.Gender.ToLower() == "male" ? "male" : "female") me-1"></i>
+                                    @Model.Gender
+                                </span>
+                            </div>
+                            <div class="info-row d-flex">
+                                <span class="info-label">Date of Birth:</span>
+                                <span class="info-value">@Model.DateOfBirth.ToString("dddd, MMMM dd, yyyy")</span>
+                            </div>
+                            <div class="info-row d-flex">
+                                <span class="info-label">Blood Type:</span>
+                                <span class="info-value">
+                                    <span class="badge-detail bg-danger">
+                                        <i class="bi bi-droplet me-1"></i>@Model.BloodType
+                                    </span>
+                                </span>
+                            </div>
+                            <div class="info-row d-flex">
+                                <span class="info-label">Marital Status:</span>
+                                <span class="info-value">
+                                    @if (!string.IsNullOrEmpty(Model.MaritalStatus))
+                                    {
+                                        <span class="badge-detail bg-info">@Model.MaritalStatus</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Not specified</span>
+                                    }
+                                </span>
+                            </div>
+                            <div class="info-row d-flex">
+                                <span class="info-label">Allergies:</span>
+                                <span class="info-value">
+                                    @if (!string.IsNullOrEmpty(Model.Allergies))
+                                    {
+                                        <span class="text-danger">
+                                            <i class="bi bi-exclamation-triangle me-1"></i>@Model.Allergies
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-success">
+                                            <i class="bi bi-check-circle me-1"></i>No known allergies
+                                        </span>
+                                    }
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Emergency & Status -->
+                <div class="col-lg-4 mb-4">
+                    <div class="info-card">
+                        <div class="card-header">
+                            <h6><i class="bi bi-info-circle me-2"></i>Additional Information</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="info-row d-flex">
+                                <span class="info-label">Emergency Contact:</span>
+                                <span class="info-value">
+                                    @if (!string.IsNullOrEmpty(Model.EmergencyContactName))
+                                    {
+                                        <div>@Model.EmergencyContactName</div>
+                                        <small class="text-muted">@Model.EmergencyContactPhone</small>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Not specified</span>
+                                    }
+                                </span>
+                            </div>
+                            <div class="info-row d-flex">
+                                <span class="info-label">Patient Status:</span>
+                                <span class="info-value">
+                                    @if (Model.IsActive)
+                                    {
+                                        <span class="badge-detail bg-success">
+                                            <i class="bi bi-check-circle me-1"></i>Active
+                                        </span>
+                                        <form asp-action="ToggleStatus" asp-route-id="@Model.PatientID" 
+                                              method="post" class="d-inline ms-2">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-warning"
+                                                    onclick="return confirm('Deactivate this patient?');">
+                                                <i class="bi bi-power"></i> Deactivate
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-detail bg-danger">
+                                            <i class="bi bi-x-circle me-1"></i>Inactive
+                                        </span>
+                                        <form asp-action="ToggleStatus" asp-route-id="@Model.PatientID" 
+                                              method="post" class="d-inline ms-2">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-success"
+                                                    onclick="return confirm('Activate this patient?');">
+                                                <i class="bi bi-power"></i> Activate
+                                            </button>
+                                        </form>
+                                    }
+                                </span>
+                            </div>
+                            <div class="info-row d-flex">
+                                <span class="info-label">Patient ID:</span>
+                                <span class="info-value">@Model.PatientID</span>
+                            </div>
+                            <div class="info-row d-flex">
+                                <span class="info-label">MRN:</span>
+                                <span class="info-value">
+                                    <span class="badge-detail bg-primary">@Model.MRN</span>
+                                </span>
+                            </div>
+                            <div class="info-row d-flex">
+                                <span class="info-label">National ID:</span>
+                                <span class="info-value">@Model.NationalID</span>
+                            </div>
+                            <div class="info-row d-flex">
+                                <span class="info-label">Created:</span>
+                                <span class="info-value">@Model.CreatedAt.("dd MMM yyyy HH:mm")</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="info-card">
+                        <div class="card-header">
+                            <h6><i class="bi bi-lightning me-2"></i>Quick Actions</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap gap-3">
+                                <a asp-action="Edit" asp-route-id="@Model.PatientID" class="btn btn-warning">
+                                    <i class="bi bi-pencil me-1"></i> Edit Patient
+                                </a>
+                                
+                                <form asp-action="ToggleStatus" asp-route-id="@Model.PatientID" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn @(Model.IsActive ? "btn-danger" : "btn-success")">
+                                        <i class="bi bi-power me-1"></i> 
+                                        @(Model.IsActive ? "Deactivate" : "Activate")
+                                    </button>
+                                </form>
+                                
+                                <a href="#" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#qrCodeModal">
+                                    <i class="bi bi-qr-code me-1"></i> Generate QR Code
+                                </a>
+                                
+                                <a href="tel:@Model.PhoneNumber" class="btn btn-outline-info">
+                                    <i class="bi bi-telephone me-1"></i> Call Patient
+                                </a>
+                                
+                                <a href="mailto:@Model.Email" class="btn btn-outline-success">
+                                    <i class="bi bi-envelope me-1"></i> Email Patient
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- QR Code Modal -->
+<div class="modal fade" id="qrCodeModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-qr-code me-2"></i>Patient QR Code
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div id="qrCode" class="mb-3"></div>
+                <p class="text-muted small">
+                    Scan to view patient information
+                    <br>
+                    <strong>@Model.FullName</strong>
+                    <br>
+                    MRN: @Model.MRN
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="downloadQRCode()">
+                    <i class="bi bi-download me-1"></i> Download
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Initialize QR Code
+            if ($('#qrCodeModal').length) {
+                const qrCode = new QRCode(document.getElementById("qrCode"), {
+                    text: `Patient: ${@Model.FullName}\nMRN: ${@Model.MRN}\nID: ${@Model.PatientID}\nPhone: ${@Model.PhoneNumber}\nDOB: ${@Model.DateOfBirth}`,
+                    width: 200,
+                    height: 200,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            }
+            
+            // Confirm status toggle
+            $('form[asp-action="ToggleStatus"] button').on('click', function(e) {
+                const action = $(this).hasClass('btn-danger') ? 'deactivate' : 'activate';
+                if (!confirm(`Are you sure you want to ${action} this patient?`)) {
+                    e.preventDefault();
+                }
+            });
+            
+            // Download QR Code
+            window.downloadQRCode = function() {
+                const canvas = document.querySelector('#qrCode canvas');
+                const link = document.createElement('a');
+                link.download = `patient-${@Model.MRN}-qrcode.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            };
+        });
+    </script>
+}

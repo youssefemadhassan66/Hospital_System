@@ -1,0 +1,236 @@
+﻿@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Log in";
+}
+
+<style>
+    .login-container {
+        min-height: calc(100vh - 200px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        padding: 20px 0;
+    }
+
+    .login-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        max-width: 450px;
+        width: 100%;
+    }
+
+    .login-header {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+    }
+
+    .login-header h1 {
+        font-size: 28px;
+        margin: 0;
+        font-weight: 600;
+    }
+
+    .login-header p {
+        font-size: 14px;
+        margin: 10px 0 0 0;
+        opacity: 0.9;
+    }
+
+    .login-form {
+        padding: 30px;
+    }
+
+    .login-form .form-floating {
+        margin-bottom: 20px;
+    }
+
+    .login-form .form-control {
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 15px 12px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+    }
+
+    .login-form .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+
+    .login-form .form-label {
+        color: #555;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .login-form .form-floating > .form-control {
+        padding-top: 1.625rem;
+        padding-bottom: 0.625rem;
+    }
+
+    .login-form .form-floating > label {
+        color: var(--text-light);
+        padding: 1rem 0.75rem;
+    }
+
+    .login-form .form-floating > .form-control:focus ~ label,
+    .login-form .form-floating > .form-control:not(:placeholder-shown) ~ label {
+        color: var(--primary);
+    }
+
+    .login-form .form-check-input {
+        border: 2px solid #e0e0e0;
+        width: 20px;
+        height: 20px;
+    }
+
+    .login-form .form-check-input:checked {
+        background-color: var(--primary);
+        border-color: var(--primary);
+    }
+
+    .login-form .form-check-label {
+        margin-left: 10px;
+        color: #555;
+    }
+
+    .btn-login {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        border: none;
+        color: white;
+        font-weight: 600;
+        padding: 12px 24px;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(52, 152, 219, 0.3);
+        color: white;
+    }
+
+    .login-links {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #e0e0e0;
+        text-align: center;
+    }
+
+    .login-links a {
+        display: block;
+        margin: 10px 0;
+        color: var(--primary);
+        text-decoration: none;
+        font-size: 14px;
+        transition: color 0.3s ease;
+    }
+
+    .login-links a:hover {
+        color: var(--secondary);
+        text-decoration: underline;
+    }
+
+    .error-message {
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+        color: #721c24;
+        padding: 12px 15px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+
+    .validation-error {
+        color: #dc3545;
+        font-size: 13px;
+        margin-top: 5px;
+    }
+</style>
+
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-header">
+            <h1>Welcome Back</h1>
+            <p>Hospital Information System</p>
+        </div>
+        
+        <div class="login-form">
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="error-message">
+                    <strong>Error:</strong> @Model.ErrorMessage
+                </div>
+            }
+
+            <form id="account" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true"  />
+                    <label asp-for="Input.Email" class="form-label">Email Address</label>
+                    <span asp-validation-for="Input.Email" class="validation-error"></span>
+                </div>
+                
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" />
+                    <label asp-for="Input.Password" class="form-label">Password</label>
+                    <span asp-validation-for="Input.Password" class="validation-error"></span>
+                </div>
+                
+                <div class="form-check mb-3">
+                    <input class="form-check-input" asp-for="Input.RememberMe" />
+                    <label class="form-check-label" asp-for="Input.RememberMe">
+                        Remember me
+                    </label>
+                </div>
+                
+                <button id="login-submit" type="submit" class="btn btn-login">Log In</button>
+
+                <div class="login-links">
+                    <a id="forgot-password" asp-page="./ForgotPassword">
+                        <i class="fas fa-key"></i> Forgot your password?
+                    </a>
+                    <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">
+                        <i class="fas fa-user-plus"></i> Register as a new user
+                    </a>
+                    <a id="resend-confirmation" asp-page="./ResendEmailConfirmation">
+                        <i class="fas fa-envelope"></i> Resend email confirmation
+                    </a>
+                </div>
+            </form>
+
+            @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+            {
+                <hr style="margin: 20px 0;" />
+                <p style="text-align: center; color: #999; font-size: 13px; margin-bottom: 15px;">Or continue with</p>
+                <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+                        @foreach (var provider in Model.ExternalLogins!)
+                        {
+                            <button type="submit" class="btn" style="flex: 1; min-width: 100px; background: #f5f5f5; border: 1px solid #ddd; border-radius: 8px; padding: 10px; transition: all 0.3s ease;" 
+                                    name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account"
+                                    onmouseover="this.style.background='#efefef'; this.style.boxShadow='0 4px 8px rgba(0,0,0,0.1)';"
+                                    onmouseout="this.style.background='#f5f5f5'; this.style.boxShadow='none';">
+                                @provider.DisplayName
+                            </button>
+                        }
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,123 @@
+/* Remove all conflicting styles - keep only essential ones */
+html {
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    padding-top: 80px; /* For fixed navbar */
+}
+
+/* Remove conflicting Bootstrap overrides */
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+.form-floating > .form-control-plaintext::placeholder,
+.form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+}
+
+/* Ensure body doesn't have bottom margin that conflicts with flex layout */
+body {
+    margin: 0;
+}
+
+/* Identity Manage page styling */
+.identity-manage main {
+    padding-top: 24px;
+}
+.identity-manage .nav-pills .nav-link {
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: #334155;
+    font-size: 1rem;
+    font-weight: 600;
+}
+.identity-manage .nav-pills .nav-link.active {
+    background-color: #2563eb;
+    color: #fff;
+}
+.identity-manage .card {
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+.identity-manage .form-control {
+    border-radius: 10px;
+}
+.identity-manage .btn-primary {
+    border-radius: 10px;
+    background-color: #2563eb;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(37,99,235,0.25);
+}
+.identity-manage .btn-primary:hover {
+    background-color: #1d4ed8;
+    color: #fff;
+}
+.identity-manage .form-control::placeholder {
+    color: transparent;
+}
+
+.role-selection {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 1.5rem;
+}
+
+.role-option {
+    flex: 1;
+    padding: 0;
+    cursor: pointer;
+}
+
+.role-option input[type="radio"] {
+    display: none;
+}
+
+.role-option label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    gap: 12px;
+    margin: 0;
+    text-align: center;
+    min-height: 160px;
+}
+
+.role-option label i {
+    font-size: 2.5rem;
+    color: var(--primary);
+}
+
+.role-name {
+    font-weight: 600;
+    color: var(--dark);
+    margin: 0;
+    font-size: 1rem;
+}
+
+.role-desc {
+    display: block;
+    color: #94a3b8;
+    font-size: 0.85rem;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.role-option input[type="radio"]:checked + label {
+    border-color: var(--primary);
+    background-color: rgba(37, 99, 235, 0.05);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.role-option label:hover {
+    border-color: var(--primary);
+    background-color: rgba(37, 99, 235, 0.02);
+}
