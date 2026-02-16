@@ -1,5 +1,6 @@
 ﻿using HIS_V3.Models;
 using HIS_V3.Models.CoreSystem;
+using HIS_V3.Data.DTOs;
 using HIS_V3.Models.Identity;
 using HIS_V3.Models.PatientManagement;
 using HIS_V3.Models.Scheduling;
@@ -181,8 +182,32 @@ namespace HIS_V3.Data
                 // Ignore Age property when mapping from raw SQL (stored procedures)
                 // Age is computed and will be calculated in DTOs
                 entity.Ignore(p => p.Age);
-            });
-           
+            });  
+                // ========================================
+    // CONFIGURE DTOs AS KEYLESS ENTITIES
+    // ========================================
+    
+    // Department DTOs
+    builder.Entity<DepartmentResponseDto>().HasNoKey().ToView(null);
+    builder.Entity<DepartmentSearchResultDto>().HasNoKey().ToView(null);
+    
+    // Staff DTOs
+    builder.Entity<StaffResponseDto>(entity =>
+    {
+        entity.HasNoKey();
+        entity.ToView(null);
+        entity.Ignore(e => e.CreatedAt);
+        entity.Ignore(e => e.LicenseNumber);
+        entity.Ignore(e => e.RoleDescription);
+        entity.Ignore(e => e.RoleName);
+        entity.Ignore(e => e.SpecializationID);
+        entity.Ignore(e => e.SpecializationName);
+        entity.Ignore(e => e.UserId);
+        entity.Ignore(e => e.YearsOfService);
+    });
+    builder.Entity<StaffSearchResultDto>().HasNoKey().ToView(null);
+    builder.Entity<DoctorStaffDto>().HasNoKey().ToView(null); 
         }
     }
+    
 }

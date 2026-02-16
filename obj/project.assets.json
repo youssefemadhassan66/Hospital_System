@@ -8096,11 +8096,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\Study\\Rowad_Masr_El_Rakamya\\Project_V2\\Back_End\\HIS_V3\\HIS_V3\\HIS_V3.csproj",
+      "projectUniqueName": "F:\\Study\\Rowad_Masr_El_Rakamya\\Project_V2\\Back_End\\HIS_V3\\HIS_V3\\HIS_V3.csproj",
       "projectName": "HIS_V3",
-      "projectPath": "D:\\Study\\Rowad_Masr_El_Rakamya\\Project_V2\\Back_End\\HIS_V3\\HIS_V3\\HIS_V3.csproj",
+      "projectPath": "F:\\Study\\Rowad_Masr_El_Rakamya\\Project_V2\\Back_End\\HIS_V3\\HIS_V3\\HIS_V3.csproj",
       "packagesPath": "C:\\Users\\youss\\.nuget\\packages\\",
-      "outputPath": "D:\\Study\\Rowad_Masr_El_Rakamya\\Project_V2\\Back_End\\HIS_V3\\HIS_V3\\obj\\",
+      "outputPath": "F:\\Study\\Rowad_Masr_El_Rakamya\\Project_V2\\Back_End\\HIS_V3\\HIS_V3\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -8187,7 +8187,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.302/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.308/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

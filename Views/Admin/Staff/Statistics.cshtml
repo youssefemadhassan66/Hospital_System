@@ -1,0 +1,1267 @@
+@{
+    ViewData["Title"] = "Staff Statistics";
+    Layout = "_AdminLayout";
+    
+    var staffByGender = ViewBag.StaffByGender as Dictionary<string, int>;
+    var staffByDepartment = ViewBag.StaffByDepartment as Dictionary<string, int>;
+    var staffByPosition = ViewBag.StaffByPosition as Dictionary<string, int>;
+    // Assuming we have additional data from ViewBag
+    var monthlyHires = ViewBag.MonthlyHires ?? new Dictionary<string, int>();
+    var salaryDistribution = ViewBag.SalaryDistribution ?? new Dictionary<string, int>();
+    var staffStatus = ViewBag.StaffStatus ?? new Dictionary<string, int>();
+    var yearsOfService = ViewBag.YearsOfService ?? new Dictionary<string, int>();
+    var staffWithLicense = ViewBag.StaffWithLicense ?? new { WithLicense = 0, WithoutLicense = 0 };
+}
+
+<style>
+    :root {
+        --primary: #3a0ca3;
+        --primary-light: #f3f0ff;
+        --secondary: #4361ee;
+        --success: #4cc9f0;
+        --info: #7209b7;
+        --warning: #f72585;
+        --danger: #ef476f;
+        --light: #f8f9fa;
+        --dark: #212529;
+        --gray: #6c757d;
+        --gray-light: #e9ecef;
+    }
+
+    .dashboard-container {
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #f5f7fa 0%, #f0f2ff 100%);
+        min-height: 100vh;
+    }
+
+    .page-header {
+        margin-bottom: 2rem;
+    }
+
+    .page-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--dark);
+        margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+        color: var(--gray);
+        font-size: 1rem;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        border: 1px solid var(--gray-light);
+        transition: all 0.3s ease;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: linear-gradient(to bottom, var(--primary), var(--secondary));
+    }
+
+    .stat-card-content {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .stat-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    .stat-icon.primary {
+        background: linear-gradient(135deg, var(--primary-light), #e0d7ff);
+        color: var(--primary);
+    }
+
+    .stat-icon.success {
+        background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+        color: var(--success);
+    }
+
+    .stat-icon.warning {
+        background: linear-gradient(135deg, #ffe8e8, #ffcdd2);
+        color: var(--warning);
+    }
+
+    .stat-icon.info {
+        background: linear-gradient(135deg, #f3e5f5, #e1bee7);
+        color: var(--info);
+    }
+
+    .stat-icon.danger {
+        background: linear-gradient(135deg, #ffe8e8, #ffcdd2);
+        color: var(--danger);
+    }
+
+    .stat-numbers {
+        flex: 1;
+    }
+
+    .stat-value {
+        font-size: 2.25rem;
+        font-weight: 800;
+        line-height: 1;
+        color: var(--dark);
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+        color: var(--gray);
+        font-size: 0.875rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .stat-trend {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-top: 0.5rem;
+    }
+
+    .trend-up {
+        background: rgba(76, 201, 240, 0.1);
+        color: var(--success);
+    }
+
+    .trend-down {
+        background: rgba(247, 37, 133, 0.1);
+        color: var(--warning);
+    }
+
+    .trend-neutral {
+        background: rgba(108, 117, 125, 0.1);
+        color: var(--gray);
+    }
+
+    /* Chart Containers */
+    .chart-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        border: 1px solid var(--gray-light);
+        height: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .chart-card:hover {
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1.5rem;
+    }
+
+    .chart-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--dark);
+        margin: 0;
+    }
+
+    .chart-subtitle {
+        font-size: 0.875rem;
+        color: var(--gray);
+        margin-top: 0.25rem;
+    }
+
+    .chart-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .chart-action-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid var(--gray-light);
+        background: white;
+        color: var(--gray);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .chart-action-btn:hover {
+        background: var(--primary-light);
+        color: var(--primary);
+        border-color: var(--primary);
+    }
+
+    .chart-container {
+        position: relative;
+        height: 280px;
+        width: 100%;
+    }
+
+    /* Grid Layout for Charts */
+    .charts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .wide-chart {
+        grid-column: span 2;
+    }
+
+    /* Legend Styles */
+    .legend-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.75rem;
+        border-radius: 12px;
+        background: var(--light);
+        transition: all 0.2s ease;
+    }
+
+    .legend-item:hover {
+        background: var(--primary-light);
+        transform: translateX(4px);
+    }
+
+    .legend-color {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 0.75rem;
+        flex-shrink: 0;
+    }
+
+    .legend-info {
+        display: flex;
+        align-items: center;
+        flex: 1;
+    }
+
+    .legend-label {
+        font-weight: 500;
+        color: var(--dark);
+    }
+
+    .legend-value {
+        font-weight: 700;
+        color: var(--dark);
+        font-size: 1.125rem;
+    }
+
+    .legend-percentage {
+        color: var(--gray);
+        font-size: 0.875rem;
+    }
+
+    /* Department Cards */
+    .department-card {
+        background: var(--light);
+        border-radius: 12px;
+        padding: 1rem;
+        transition: all 0.3s ease;
+        border-left: 4px solid transparent;
+    }
+
+    .department-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .department-name {
+        font-size: 0.875rem;
+        color: var(--gray);
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+    }
+
+    .department-count {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--dark);
+    }
+
+    .department-percentage {
+        font-size: 0.875rem;
+        color: var(--success);
+        margin-top: 0.25rem;
+    }
+
+    /* Position Grid */
+    .position-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    .position-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        border: 2px solid var(--gray-light);
+    }
+
+    .position-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        border-color: var(--primary);
+    }
+
+    .position-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        color: var(--primary);
+    }
+
+    .position-label {
+        font-size: 0.75rem;
+        color: var(--gray);
+        margin-bottom: 0.25rem;
+        text-transform: uppercase;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+    .position-value {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--dark);
+        margin-bottom: 0.25rem;
+    }
+
+    /* Salary Ranges */
+    .salary-range-card {
+        background: linear-gradient(135deg, #f3f0ff, #e0d7ff);
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .salary-range-label {
+        font-size: 0.875rem;
+        color: var(--gray);
+        margin-bottom: 0.5rem;
+    }
+
+    .salary-range-value {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 0.25rem;
+    }
+
+    .salary-progress {
+        height: 8px;
+        background: white;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-top: 0.5rem;
+    }
+
+    .salary-progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary), var(--secondary));
+    }
+
+    /* Status Badges */
+    .status-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .status-active {
+        background: rgba(76, 201, 240, 0.1);
+        color: var(--success);
+    }
+
+    .status-inactive {
+        background: rgba(239, 71, 111, 0.1);
+        color: var(--danger);
+    }
+
+    /* Experience Badges */
+    .experience-badge {
+        padding: 0.5rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .exp-junior {
+        background: rgba(67, 97, 238, 0.1);
+        color: var(--secondary);
+    }
+
+    .exp-mid {
+        background: rgba(114, 9, 183, 0.1);
+        color: var(--info);
+    }
+
+    .exp-senior {
+        background: rgba(247, 37, 133, 0.1);
+        color: var(--warning);
+    }
+
+    /* License Status */
+    .license-status {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        border-radius: 12px;
+        background: var(--light);
+    }
+
+    .license-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+    }
+
+    .license-icon.has {
+        background: linear-gradient(135deg, #d4edda, #c3e6cb);
+        color: #155724;
+    }
+
+    .license-icon.none {
+        background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+        color: #721c24;
+    }
+
+    .license-info {
+        flex: 1;
+    }
+
+    .license-label {
+        font-weight: 600;
+        color: var(--dark);
+    }
+
+    .license-count {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--dark);
+    }
+
+    /* Responsive Design */
+    
+</style>
+
+<div class="dashboard-container">
+    <!-- Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-start mb-4">
+            <div>
+                <h1 class="page-title">Staff Analytics Dashboard</h1>
+                <p class="page-subtitle">Comprehensive insights and statistics about staff demographics and performance</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a asp-action="Index" class="btn btn-outline-primary d-flex align-items-center gap-2">
+                    <i class="bi bi-arrow-left"></i>
+                    Back to Staff
+                </a>
+                <a asp-action="ExportStaffReport" class="btn btn-primary d-flex align-items-center gap-2">
+                    <i class="bi bi-download"></i>
+                    Export Report
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-card-content">
+                    <div class="stat-icon primary">
+                        <i class="bi bi-person-badge-fill"></i>
+                    </div>
+                    <div class="stat-numbers">
+                        <div class="stat-value">@ViewBag.TotalStaff</div>
+                        <div class="stat-label">Total Staff</div>
+                        <div class="stat-trend trend-up">
+                            <i class="bi bi-arrow-up-right"></i>
+                            All Departments
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-card-content">
+                    <div class="stat-icon success">
+                        <i class="bi bi-person-check-fill"></i>
+                    </div>
+                    <div class="stat-numbers">
+                        <div class="stat-value">@ViewBag.ActiveStaff</div>
+                        <div class="stat-label">Active Staff</div>
+                        <div class="stat-trend trend-up">
+                            <i class="bi bi-arrow-up-right"></i>
+                            @(ViewBag.TotalStaff > 0 ? ((ViewBag.ActiveStaff * 100) / ViewBag.TotalStaff).ToString("0") : "0")%
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-card-content">
+                    <div class="stat-icon warning">
+                        <i class="bi bi-currency-dollar"></i>
+                    </div>
+                    <div class="stat-numbers">
+                        <div class="stat-value">@(ViewBag.AverageSalary?.ToString("C0") ?? "$0")</div>
+                        <div class="stat-label">Avg. Salary</div>
+                        <div class="stat-trend trend-up">
+                            <i class="bi bi-graph-up"></i>
+                            Monthly
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-card-content">
+                    <div class="stat-icon info">
+                        <i class="bi bi-calendar-heart"></i>
+                    </div>
+                    <div class="stat-numbers">
+                        <div class="stat-value">@(ViewBag.AverageYearsOfService?.ToString("0.0") ?? "0")</div>
+                        <div class="stat-label">Avg. Service Years</div>
+                        <div class="stat-trend trend-neutral">
+                            <i class="bi bi-clock-history"></i>
+                            Long-term
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comprehensive Charts Section -->
+    <div class="charts-grid">
+        <!-- Chart 1: Staff Hiring Trend (Line Chart) -->
+        <div class="chart-card wide-chart">
+            <div class="chart-header">
+                <div>
+                    <h3 class="chart-title">Staff Hiring Trend</h3>
+                    <p class="chart-subtitle">Monthly new staff hires over time</p>
+                </div>
+                <div class="chart-actions">
+                    <select class="form-select form-select-sm" style="width: auto;" id="hiringPeriod">
+                        <option value="6">Last 6 Months</option>
+                        <option value="12" selected>Last 12 Months</option>
+                        <option value="24">Last 2 Years</option>
+                    </select>
+                    <button class="chart-action-btn" onclick="downloadChart('hiringChart')">
+                        <i class="bi bi-download"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="hiringChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Chart 2: Department Distribution (Bar Chart) -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h3 class="chart-title">Department Distribution</h3>
+                    <p class="chart-subtitle">Staff count by department</p>
+                </div>
+                <div class="chart-actions">
+                    <button class="chart-action-btn" onclick="downloadChart('departmentChart')">
+                        <i class="bi bi-download"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="departmentChart"></canvas>
+            </div>
+            @if (staffByDepartment != null && staffByDepartment.Any())
+            {
+                <div class="mt-3">
+                    <div class="row g-2">
+                        @foreach (var dept in staffByDepartment.OrderByDescending(x => x.Value).Take(4))
+                        {
+                            var percentage = ViewBag.TotalStaff > 0 ? (dept.Value * 100) / ViewBag.TotalStaff : 0;
+                            <div class="col-6">
+                                <div class="department-card">
+                                    <div class="department-name">@dept.Key</div>
+                                    <div class="department-count">@dept.Value</div>
+                                    <div class="department-percentage">@percentage% of total</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Chart 3: Gender Distribution (Doughnut Chart) -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h3 class="chart-title">Gender Distribution</h3>
+                    <p class="chart-subtitle">Staff breakdown by gender</p>
+                </div>
+                <div class="chart-actions">
+                    <button class="chart-action-btn" onclick="downloadChart('genderChart')">
+                        <i class="bi bi-download"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="genderChart"></canvas>
+            </div>
+            @if (staffByGender != null && staffByGender.Any())
+            {
+                <div class="legend-list">
+                    @foreach (var item in staffByGender)
+                    {
+                        var percentage = ViewBag.TotalStaff > 0 ? (item.Value * 100) / ViewBag.TotalStaff : 0;
+                        var color = item.Key == "Male" ? "#4361ee" : item.Key == "Female" ? "#f72585" : "#7209b7";
+                        
+                        <div class="legend-item">
+                            <div class="legend-info">
+                                <div class="legend-color" style="background-color: @color"></div>
+                                <span class="legend-label">@item.Key</span>
+                            </div>
+                            <div class="text-end">
+                                <div class="legend-value">@item.Value</div>
+                                <div class="legend-percentage">@percentage%</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- Chart 4: Staff Status Overview (Polar Area Chart) -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h3 class="chart-title">Staff Status Overview</h3>
+                    <p class="chart-subtitle">Current status of all staff members</p>
+                </div>
+                <div class="chart-actions">
+                    <button class="chart-action-btn" onclick="downloadChart('statusChart')">
+                        <i class="bi bi-download"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="statusChart"></canvas>
+            </div>
+            <div class="mt-3">
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="status-badge status-active">
+                        <i class="bi bi-check-circle"></i>
+                        Active: @(staffStatus.ContainsKey("Active") ? staffStatus["Active"] : ViewBag.ActiveStaff)
+                    </span>
+                    <span class="status-badge status-inactive">
+                        <i class="bi bi-x-circle"></i>
+                        Inactive: @(staffStatus.ContainsKey("Inactive") ? staffStatus["Inactive"] : ViewBag.TotalStaff - ViewBag.ActiveStaff)
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart 5: Position Distribution (Horizontal Bar Chart) -->
+        <div class="chart-card wide-chart">
+            <div class="chart-header">
+                <div>
+                    <h3 class="chart-title">Position Distribution</h3>
+                    <p class="chart-subtitle">Staff roles and positions analysis</p>
+                </div>
+                <div class="chart-actions">
+                    <button class="chart-action-btn" onclick="downloadChart('positionChart')">
+                        <i class="bi bi-download"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="positionChart"></canvas>
+            </div>
+            @if (staffByPosition != null && staffByPosition.Any())
+            {
+                <div class="position-grid mt-3">
+                    @{
+                        var positionIcons = new Dictionary<string, string>
+                        {
+                            { "Doctor", "bi-heart-pulse" },
+                            { "Nurse", "bi-clipboard2-pulse" },
+                            { "Administrator", "bi-gear" },
+                            { "Receptionist", "bi-telephone" },
+                            { "Technician", "bi-tools" },
+                            { "Pharmacist", "bi-capsule" },
+                            { "Laboratory", "bi-eyedropper" },
+                            { "Therapist", "bi-person-raised-hand" }
+                        };
+                    }
+                    @foreach (var item in staffByPosition.OrderByDescending(x => x.Value).Take(8))
+                    {
+                        var icon = positionIcons.GetValueOrDefault(item.Key, "bi-person");
+                        <div class="position-card">
+                            <div class="position-icon">
+                                <i class="bi @icon"></i>
+                            </div>
+                            <div class="position-label">@item.Key</div>
+                            <div class="position-value">@item.Value</div>
+                            <div class="legend-percentage">
+                                @(ViewBag.TotalStaff > 0 ? ((item.Value * 100) / ViewBag.TotalStaff).ToString("0.0") : "0")%
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- Chart 6: Salary Distribution (Mixed Chart) -->
+        <div class="chart-card wide-chart">
+            <div class="chart-header">
+                <div>
+                    <h3 class="chart-title">Salary Distribution</h3>
+                    <p class="chart-subtitle">Monthly salary ranges and distribution</p>
+                </div>
+                <div class="chart-actions">
+                    <button class="chart-action-btn" onclick="downloadChart('salaryChart')">
+                        <i class="bi bi-download"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="salaryChart"></canvas>
+            </div>
+            <div class="row mt-3">
+                <div class="col-md-6">
+                    <div class="salary-range-card">
+                        <div class="salary-range-label">Entry Level (0-3 years)</div>
+                        <div class="salary-range-value">@(salaryDistribution.ContainsKey("Entry") ? salaryDistribution["Entry"].ToString("C0") : "$0")</div>
+                        <div class="salary-progress">
+                            <div class="salary-progress-bar" style="width: @(ViewBag.TotalStaff > 0 ? (salaryDistribution.ContainsKey("Entry") ? (salaryDistribution["Entry"] * 100) / ViewBag.TotalStaff : 0) : 0)%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="salary-range-card">
+                        <div class="salary-range-label">Mid Level (3-8 years)</div>
+                        <div class="salary-range-value">@(salaryDistribution.ContainsKey("Mid") ? salaryDistribution["Mid"].ToString("C0") : "$0")</div>
+                        <div class="salary-progress">
+                            <div class="salary-progress-bar" style="width: @(ViewBag.TotalStaff > 0 ? (salaryDistribution.ContainsKey("Mid") ? (salaryDistribution["Mid"] * 100) / ViewBag.TotalStaff : 0) : 0)%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="salary-range-card">
+                        <div class="salary-range-label">Senior Level (8+ years)</div>
+                        <div class="salary-range-value">@(salaryDistribution.ContainsKey("Senior") ? salaryDistribution["Senior"].ToString("C0") : "$0")</div>
+                        <div class="salary-progress">
+                            <div class="salary-progress-bar" style="width: @(ViewBag.TotalStaff > 0 ? (salaryDistribution.ContainsKey("Senior") ? (salaryDistribution["Senior"] * 100) / ViewBag.TotalStaff : 0) : 0)%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="license-status">
+                        <div class="license-icon has">
+                            <i class="bi bi-file-medical"></i>
+                        </div>
+                        <div class="license-info">
+                            <div class="license-label">Licensed Staff</div>
+                            <div class="license-count">@staffWithLicense.WithLicense</div>
+                        </div>
+                        <div class="license-icon none">
+                            <i class="bi bi-file-x"></i>
+                        </div>
+                        <div class="license-info">
+                            <div class="license-label">Non-Licensed</div>
+                            <div class="license-count">@staffWithLicense.WithoutLicense</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Experience & Service Summary -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">Years of Service Distribution</h3>
+                </div>
+                <div class="chart-container">
+                    <canvas id="serviceChart"></canvas>
+                </div>
+                <div class="mt-3">
+                    <div class="d-flex flex-wrap gap-2 justify-content-center">
+                        <span class="experience-badge exp-junior">
+                            <i class="bi bi-person"></i>
+                            0-3 years: @(yearsOfService.ContainsKey("0-3") ? yearsOfService["0-3"] : 0)
+                        </span>
+                        <span class="experience-badge exp-mid">
+                            <i class="bi bi-person-check"></i>
+                            3-8 years: @(yearsOfService.ContainsKey("3-8") ? yearsOfService["3-8"] : 0)
+                        </span>
+                        <span class="experience-badge exp-senior">
+                            <i class="bi bi-person-badge"></i>
+                            8+ years: @(yearsOfService.ContainsKey("8+") ? yearsOfService["8+"] : 0)
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">Staff Analytics Summary</h3>
+                </div>
+                <div class="p-3">
+                    <h6 class="mb-3">Key Insights</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            <span>Active staff rate: @(ViewBag.TotalStaff > 0 ? ((ViewBag.ActiveStaff * 100) / ViewBag.TotalStaff).ToString("0") : "0")%</span>
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-building text-primary me-2"></i>
+                            <span>@(staffByDepartment?.OrderByDescending(x => x.Value).FirstOrDefault().Key ?? "Unknown") is the largest department</span>
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-graph-up-arrow text-info me-2"></i>
+                            <span>Average service years: @(ViewBag.AverageYearsOfService?.ToString("0.0") ?? "0") years</span>
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-currency-dollar text-warning me-2"></i>
+                            <span>Average monthly salary: @(ViewBag.AverageSalary?.ToString("C0") ?? "$0")</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="mt-4 pt-3 border-top">
+                    <div class="text-muted small">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Last updated: @DateTime.Now.ToString("MMM dd, yyyy HH:mm:ss")
+                    </div>
+                    <div class="mt-2">
+                        <button class="btn btn-sm btn-outline-primary" onclick="location.reload()">
+                            <i class="bi bi-arrow-clockwise me-1"></i>
+                            Refresh Dashboard
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        // Generate sample data for demonstration (replace with actual data from server)
+        function generateMonthlyHires(months) {
+            const baseValue = @ViewBag.TotalStaff / 12;
+            return Array.from({length: months}, (_, i) => {
+                const month = new Date();
+                month.setMonth(month.getMonth() - (months - i - 1));
+                return {
+                    label: month.toLocaleString('default', { month: 'short' }),
+                    value: Math.floor(baseValue * (0.6 + Math.random() * 0.8))
+                };
+            });
+        }
+
+        function generateSalaryRanges() {
+            return {
+                labels: ['<$3K', '$3K-$5K', '$5K-$8K', '$8K-$12K', '>$12K'],
+                data: [
+                    @(salaryDistribution.ContainsKey("Low") ? salaryDistribution["Low"] : 0),
+                    @(salaryDistribution.ContainsKey("Medium") ? salaryDistribution["Medium"] : 0),
+                    @(salaryDistribution.ContainsKey("High") ? salaryDistribution["High"] : 0),
+                    @(salaryDistribution.ContainsKey("VeryHigh") ? salaryDistribution["VeryHigh"] : 0),
+                    @(salaryDistribution.ContainsKey("Executive") ? salaryDistribution["Executive"] : 0)
+                ]
+            };
+        }
+
+        $(document).ready(function() {
+            // Chart 1: Hiring Trend (Line Chart)
+            const hiringCtx = document.getElementById('hiringChart');
+            if (hiringCtx) {
+                const hireData = generateMonthlyHires(12);
+                new Chart(hiringCtx, {
+                    type: 'line',
+                    data: {
+                        labels: hireData.map(d => d.label),
+                        datasets: [{
+                            label: 'New Hires',
+                            data: hireData.map(d => d.value),
+                            borderColor: '#3a0ca3',
+                            backgroundColor: 'rgba(58, 12, 163, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: '#3a0ca3',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Chart 2: Department Distribution (Bar Chart)
+            const deptCtx = document.getElementById('departmentChart');
+            if (deptCtx && @Html.Raw(Json.Serialize(staffByDepartment != null && staffByDepartment.Any()))) {
+                const deptData = {
+                    labels: @Html.Raw(Json.Serialize(staffByDepartment?.Keys)),
+                    datasets: [{
+                        label: 'Staff Count',
+                        data: @Html.Raw(Json.Serialize(staffByDepartment?.Values)),
+                        backgroundColor: [
+                            'rgba(67, 97, 238, 0.8)',
+                            'rgba(76, 201, 240, 0.8)',
+                            'rgba(247, 37, 133, 0.8)',
+                            'rgba(114, 9, 183, 0.8)',
+                            'rgba(239, 71, 111, 0.8)',
+                            'rgba(255, 193, 7, 0.8)'
+                        ],
+                        borderRadius: 8
+                    }]
+                };
+
+                new Chart(deptCtx, {
+                    type: 'bar',
+                    data: deptData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Chart 3: Gender Distribution (Doughnut)
+            const genderCtx = document.getElementById('genderChart');
+            if (genderCtx && @Html.Raw(Json.Serialize(staffByGender != null && staffByGender.Any()))) {
+                const genderData = {
+                    labels: @Html.Raw(Json.Serialize(staffByGender?.Keys)),
+                    datasets: [{
+                        data: @Html.Raw(Json.Serialize(staffByGender?.Values)),
+                        backgroundColor: ['#4361ee', '#f72585', '#7209b7'],
+                        borderWidth: 0,
+                        spacing: 6,
+                        borderRadius: 8
+                    }]
+                };
+
+                new Chart(genderCtx, {
+                    type: 'doughnut',
+                    data: genderData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '70%',
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Chart 4: Staff Status (Polar Area)
+            const statusCtx = document.getElementById('statusChart');
+            if (statusCtx) {
+                new Chart(statusCtx, {
+                    type: 'polarArea',
+                    data: {
+                        labels: ['Active', 'Inactive'],
+                        datasets: [{
+                            data: [
+                                @(staffStatus.ContainsKey("Active") ? staffStatus["Active"] : ViewBag.ActiveStaff),
+                                @(staffStatus.ContainsKey("Inactive") ? staffStatus["Inactive"] : ViewBag.TotalStaff - ViewBag.ActiveStaff)
+                            ],
+                            backgroundColor: [
+                                'rgba(76, 201, 240, 0.8)',
+                                'rgba(239, 71, 111, 0.8)'
+                            ],
+                            borderWidth: 2,
+                            borderColor: '#fff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        },
+                        scales: {
+                            r: {
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.1)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Chart 5: Position Distribution (Horizontal Bar)
+            const positionCtx = document.getElementById('positionChart');
+            if (positionCtx && @Html.Raw(Json.Serialize(staffByPosition != null && staffByPosition.Any()))) {
+                const positionData = {
+                    labels: @Html.Raw(Json.Serialize(staffByPosition?.Keys)),
+                    datasets: [{
+                        label: 'Staff Count',
+                        data: @Html.Raw(Json.Serialize(staffByPosition?.Values)),
+                        backgroundColor: [
+                            '#3a0ca3', '#4361ee', '#4cc9f0', 
+                            '#7209b7', '#f72585', '#ef476f',
+                            '#ffd166', '#06d6a0'
+                        ],
+                        borderRadius: 8,
+                        maxBarThickness: 30
+                    }]
+                };
+
+                new Chart(positionCtx, {
+                    type: 'bar',
+                    data: positionData,
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            },
+                            y: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Chart 6: Salary Distribution (Mixed Chart)
+            const salaryCtx = document.getElementById('salaryChart');
+            if (salaryCtx) {
+                const salaryData = generateSalaryRanges();
+                new Chart(salaryCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: salaryData.labels,
+                        datasets: [{
+                            label: 'Number of Staff',
+                            data: salaryData.data,
+                            backgroundColor: 'rgba(58, 12, 163, 0.6)',
+                            borderRadius: 8,
+                            borderColor: 'rgba(58, 12, 163, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Years of Service Chart
+            const serviceCtx = document.getElementById('serviceChart');
+            if (serviceCtx) {
+                const serviceData = {
+                    labels: ['0-1', '1-3', '3-5', '5-8', '8+'],
+                    datasets: [{
+                        data: [
+                            @(yearsOfService.ContainsKey("0-1") ? yearsOfService["0-1"] : 0),
+                            @(yearsOfService.ContainsKey("1-3") ? yearsOfService["1-3"] : 0),
+                            @(yearsOfService.ContainsKey("3-5") ? yearsOfService["3-5"] : 0),
+                            @(yearsOfService.ContainsKey("5-8") ? yearsOfService["5-8"] : 0),
+                            @(yearsOfService.ContainsKey("8+") ? yearsOfService["8+"] : 0)
+                        ],
+                        backgroundColor: [
+                            'rgba(67, 97, 238, 0.8)',
+                            'rgba(76, 201, 240, 0.8)',
+                            'rgba(114, 9, 183, 0.8)',
+                            'rgba(247, 37, 133, 0.8)',
+                            'rgba(239, 71, 111, 0.8)'
+                        ],
+                        borderWidth: 0
+                    }]
+                };
+
+                new Chart(serviceCtx, {
+                    type: 'pie',
+                    data: serviceData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+        });
+
+        function downloadChart(chartId) {
+            const chartCanvas = document.getElementById(chartId);
+            if (chartCanvas) {
+                const link = document.createElement('a');
+                link.download = `staff-chart-${chartId}-${new Date().toISOString().split('T')[0]}.png`;
+                link.href = chartCanvas.toDataURL('image/png');
+                link.click();
+            }
+        }
+
+        // Period selector functionality
+        $('#hiringPeriod').on('change', function() {
+            // In a real application, this would fetch new data from the server
+            // For now, we'll just reload the chart with different time range
+            const months = parseInt(this.value);
+            const newData = generateMonthlyHires(months);
+            
+            // Update the hiring chart
+            const chart = Chart.getChart('hiringChart');
+            if (chart) {
+                chart.data.labels = newData.map(d => d.label);
+                chart.data.datasets[0].data = newData.map(d => d.value);
+                chart.update();
+            }
+        });
+    </script>
+}

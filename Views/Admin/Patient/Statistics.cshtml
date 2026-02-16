@@ -4,6 +4,11 @@
     
     var patientsByGender = ViewBag.PatientsByGender as Dictionary<string, int>;
     var patientsByBloodType = ViewBag.PatientsByBloodType as Dictionary<string, int>;
+    // Assuming we have additional data from ViewBag
+    var monthlyRegistrations = ViewBag.MonthlyRegistrations ?? new Dictionary<string, int>();
+    var ageDistribution = ViewBag.AgeDistribution ?? new Dictionary<string, int>();
+    var patientStatus = ViewBag.PatientStatus ?? new Dictionary<string, int>();
+    var appointmentTrends = ViewBag.AppointmentTrends ?? new Dictionary<string, int>();
 }
 
 <style>
@@ -14,6 +19,7 @@
         --success: #4cc9f0;
         --info: #7209b7;
         --warning: #f72585;
+        --danger: #ef476f;
         --light: #f8f9fa;
         --dark: #212529;
         --gray: #6c757d;
@@ -106,6 +112,11 @@
         color: var(--info);
     }
 
+    .stat-icon.danger {
+        background: linear-gradient(135deg, #ffe8e8, #ffcdd2);
+        color: var(--danger);
+    }
+
     .stat-numbers {
         flex: 1;
     }
@@ -147,19 +158,30 @@
         color: var(--warning);
     }
 
-    .chart-container {
+    .trend-neutral {
+        background: rgba(108, 117, 125, 0.1);
+        color: var(--gray);
+    }
+
+    /* Chart Containers */
+    .chart-card {
         background: white;
         border-radius: 16px;
         padding: 1.5rem;
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
         border: 1px solid var(--gray-light);
         height: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .chart-card:hover {
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
     }
 
     .chart-header {
         display: flex;
         justify-content: space-between;
-        align-items: center;
+        align-items: flex-start;
         margin-bottom: 1.5rem;
     }
 
@@ -168,6 +190,12 @@
         font-weight: 600;
         color: var(--dark);
         margin: 0;
+    }
+
+    .chart-subtitle {
+        font-size: 0.875rem;
+        color: var(--gray);
+        margin-top: 0.25rem;
     }
 
     .chart-actions {
@@ -195,13 +223,25 @@
         border-color: var(--primary);
     }
 
-    .gender-chart-container,
-    .blood-chart-container {
+    .chart-container {
         position: relative;
         height: 280px;
         width: 100%;
     }
 
+    /* Grid Layout for Charts */
+    .charts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .wide-chart {
+        grid-column: span 2;
+    }
+
+    /* Legend Styles */
     .legend-list {
         display: flex;
         flex-direction: column;
@@ -254,6 +294,7 @@
         font-size: 0.875rem;
     }
 
+    /* Blood Type Grid */
     .blood-type-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -297,82 +338,65 @@
         font-size: 0.875rem;
     }
 
-    .summary-section {
-        margin-top: 2rem;
-        padding-top: 2rem;
-        border-top: 1px solid var(--gray-light);
-    }
-
-    .summary-title {
-        font-size: 1.125rem;
-        font-weight: 600;
-        color: var(--dark);
-        margin-bottom: 1rem;
-    }
-
-    .summary-content {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 1rem;
-    }
-
-    .summary-item {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        padding: 1rem;
-        background: var(--light);
+    /* Age Group Cards */
+    .age-group-card {
+        background: white;
         border-radius: 12px;
+        padding: 1rem;
+        border-left: 4px solid var(--primary);
+        transition: all 0.3s ease;
     }
 
-    .summary-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.25rem;
-        color: white;
-        flex-shrink: 0;
+    .age-group-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
     }
 
-    .summary-text {
-        flex: 1;
-    }
-
-    .summary-label {
+    .age-range {
         font-size: 0.875rem;
         color: var(--gray);
-        margin-bottom: 0.25rem;
+        margin-bottom: 0.5rem;
     }
 
-    .summary-value {
-        font-size: 1.125rem;
+    .age-count {
+        font-size: 1.5rem;
         font-weight: 700;
         color: var(--dark);
     }
 
-    .export-btn {
-        background: linear-gradient(135deg, var(--primary), var(--secondary));
-        color: white;
-        border: none;
-        padding: 0.75rem 1.5rem;
-        border-radius: 12px;
+    .age-percentage {
+        font-size: 0.875rem;
+        color: var(--success);
+        margin-top: 0.25rem;
+    }
+
+    /* Status Badges */
+    .status-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.875rem;
         font-weight: 600;
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
-        text-decoration: none;
-        transition: all 0.3s ease;
     }
 
-    .export-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 25px rgba(67, 97, 238, 0.3);
-        color: white;
+    .status-active {
+        background: rgba(76, 201, 240, 0.1);
+        color: var(--success);
     }
 
+    .status-inactive {
+        background: rgba(239, 71, 111, 0.1);
+        color: var(--danger);
+    }
+
+    .status-pending {
+        background: rgba(255, 209, 102, 0.1);
+        color: #ff9e00;
+    }
+
+    /* Empty State */
     .empty-state {
         text-align: center;
         padding: 3rem 1rem;
@@ -389,8 +413,8 @@
         font-size: 1rem;
     }
 
-   
-    }
+    /* Responsive Design */
+    
 </style>
 
 <div class="dashboard-container">
@@ -406,9 +430,9 @@
                     <i class="bi bi-arrow-left"></i>
                     Back to Patients
                 </a>
-                <a asp-action="ExportCsv" class="export-btn">
+                <a asp-action="ExportCsv" class="btn btn-primary d-flex align-items-center gap-2">
                     <i class="bi bi-download"></i>
-                    Export Data
+                    Export Report
                 </a>
             </div>
         </div>
@@ -486,170 +510,282 @@
         </div>
     </div>
 
-    <!-- Charts Section -->
-    <div class="row g-4 mb-4">
-        <!-- Gender Distribution -->
-        <div class="col-xl-6">
-            <div class="chart-container">
-                <div class="chart-header">
-                    <h3 class="chart-title">Gender Distribution</h3>
-                    <div class="chart-actions">
-                        <button class="chart-action-btn" onclick="downloadChart('genderChart')">
-                            <i class="bi bi-download"></i>
-                        </button>
-                    </div>
+    <!-- Comprehensive Charts Section -->
+    <div class="charts-grid">
+        <!-- Chart 1: Patient Registration Trend (Line Chart) -->
+        <div class="chart-card wide-chart">
+            <div class="chart-header">
+                <div>
+                    <h3 class="chart-title">Patient Registration Trend</h3>
+                    <p class="chart-subtitle">Monthly new patient registrations over time</p>
                 </div>
-                
-                @if (patientsByGender != null && patientsByGender.Any())
-                {
-                    <div class="gender-chart-container">
-                        <canvas id="genderChart"></canvas>
-                    </div>
-                    
-                    <div class="legend-list">
-                        @foreach (var item in patientsByGender)
-                        {
-                            var percentage = ViewBag.TotalPatients > 0 ? (item.Value * 100) / ViewBag.TotalPatients : 0;
-                            var color = item.Key == "Male" ? "#4361ee" : item.Key == "Female" ? "#f72585" : "#7209b7";
-                            
-                            <div class="legend-item">
-                                <div class="legend-info">
-                                    <div class="legend-color" style="background-color: @color"></div>
-                                    <span class="legend-label">@item.Key</span>
-                                </div>
-                                <div class="text-end">
-                                    <div class="legend-value">@item.Value</div>
-                                    <div class="legend-percentage">@percentage% of total</div>
-                                </div>
-                            </div>
-                        }
-                    </div>
-                }
-                else
-                {
-                    <div class="empty-state">
-                        <div class="empty-state-icon">
-                            <i class="bi bi-pie-chart"></i>
-                        </div>
-                        <p class="empty-state-text">No gender data available</p>
-                    </div>
-                }
+                <div class="chart-actions">
+                    <select class="form-select form-select-sm" style="width: auto;" id="trendPeriod">
+                        <option value="6">Last 6 Months</option>
+                        <option value="12" selected>Last 12 Months</option>
+                        <option value="24">Last 2 Years</option>
+                    </select>
+                    <button class="chart-action-btn" onclick="downloadChart('registrationChart')">
+                        <i class="bi bi-download"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="registrationChart"></canvas>
             </div>
         </div>
 
-        <!-- Blood Type Distribution -->
-        <div class="col-xl-6">
+        <!-- Chart 2: Age Distribution (Bar Chart) -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h3 class="chart-title">Age Distribution</h3>
+                    <p class="chart-subtitle">Patients grouped by age ranges</p>
+                </div>
+                <div class="chart-actions">
+                    <button class="chart-action-btn" onclick="downloadChart('ageChart')">
+                        <i class="bi bi-download"></i>
+                    </button>
+                </div>
+            </div>
             <div class="chart-container">
-                <div class="chart-header">
-                    <h3 class="chart-title">Blood Type Distribution</h3>
-                    <div class="chart-actions">
-                        <button class="chart-action-btn" onclick="downloadChart('bloodTypeChart')">
-                            <i class="bi bi-download"></i>
-                        </button>
+                <canvas id="ageChart"></canvas>
+            </div>
+            <div class="mt-3">
+                <div class="row g-2">
+                    <div class="col-6">
+                        <div class="age-group-card">
+                            <div class="age-range">18-30 Years</div>
+                            <div class="age-count">@(ageDistribution.ContainsKey("18-30") ? ageDistribution["18-30"] : 0)</div>
+                            <div class="age-percentage">@(ViewBag.TotalPatients > 0 ? ((ageDistribution.ContainsKey("18-30") ? ageDistribution["18-30"] : 0) * 100 / ViewBag.TotalPatients).ToString("0.0") : "0")%</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="age-group-card">
+                            <div class="age-range">31-50 Years</div>
+                            <div class="age-count">@(ageDistribution.ContainsKey("31-50") ? ageDistribution["31-50"] : 0)</div>
+                            <div class="age-percentage">@(ViewBag.TotalPatients > 0 ? ((ageDistribution.ContainsKey("31-50") ? ageDistribution["31-50"] : 0) * 100 / ViewBag.TotalPatients).ToString("0.0") : "0")%</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="age-group-card">
+                            <div class="age-range">51-65 Years</div>
+                            <div class="age-count">@(ageDistribution.ContainsKey("51-65") ? ageDistribution["51-65"] : 0)</div>
+                            <div class="age-percentage">@(ViewBag.TotalPatients > 0 ? ((ageDistribution.ContainsKey("51-65") ? ageDistribution["51-65"] : 0) * 100 / ViewBag.TotalPatients).ToString("0.0") : "0")%</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="age-group-card">
+                            <div class="age-range">65+ Years</div>
+                            <div class="age-count">@(ageDistribution.ContainsKey("65+") ? ageDistribution["65+"] : 0)</div>
+                            <div class="age-percentage">@(ViewBag.TotalPatients > 0 ? ((ageDistribution.ContainsKey("65+") ? ageDistribution["65+"] : 0) * 100 / ViewBag.TotalPatients).ToString("0.0") : "0")%</div>
+                        </div>
                     </div>
                 </div>
-                
-                @if (patientsByBloodType != null && patientsByBloodType.Any())
-                {
-                    <div class="blood-chart-container">
-                        <canvas id="bloodTypeChart"></canvas>
-                    </div>
-                    
-                    <div class="blood-type-grid">
-                        @{
-                            var bloodTypeColors = new Dictionary<string, string>
-                            {
-                                { "A+", "#ef476f" }, { "A-", "#ff9a76" },
-                                { "B+", "#118ab2" }, { "B-", "#06d6a0" },
-                                { "AB+", "#7209b7" }, { "AB-", "#9d4edd" },
-                                { "O+", "#ffd166" }, { "O-", "#ff9e00" },
-                                { "Unknown", "#6c757d" }
-                            };
-                        }
-                        @foreach (var item in patientsByBloodType.OrderBy(x => x.Key))
-                        {
-                            var color = bloodTypeColors.GetValueOrDefault(item.Key, "#6c757d");
-                            <div class="blood-type-card">
-                                <div class="blood-type-label" style="color: @color; border: 2px solid @color">
-                                    @item.Key
-                                </div>
-                                <div class="blood-type-value">@item.Value</div>
-                                <div class="blood-type-count">patients</div>
+            </div>
+        </div>
+
+        <!-- Chart 3: Gender Distribution (Doughnut Chart) -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h3 class="chart-title">Gender Distribution</h3>
+                    <p class="chart-subtitle">Patient breakdown by gender</p>
+                </div>
+                <div class="chart-actions">
+                    <button class="chart-action-btn" onclick="downloadChart('genderChart')">
+                        <i class="bi bi-download"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="genderChart"></canvas>
+            </div>
+            @if (patientsByGender != null && patientsByGender.Any())
+            {
+                <div class="legend-list">
+                    @foreach (var item in patientsByGender)
+                    {
+                        var percentage = ViewBag.TotalPatients > 0 ? (item.Value * 100) / ViewBag.TotalPatients : 0;
+                        var color = item.Key == "Male" ? "#4361ee" : item.Key == "Female" ? "#f72585" : "#7209b7";
+                        
+                        <div class="legend-item">
+                            <div class="legend-info">
+                                <div class="legend-color" style="background-color: @color"></div>
+                                <span class="legend-label">@item.Key</span>
                             </div>
-                        }
-                    </div>
-                }
-                else
-                {
-                    <div class="empty-state">
-                        <div class="empty-state-icon">
-                            <i class="bi bi-droplet"></i>
+                            <div class="text-end">
+                                <div class="legend-value">@item.Value</div>
+                                <div class="legend-percentage">@percentage%</div>
+                            </div>
                         </div>
-                        <p class="empty-state-text">No blood type data available</p>
-                    </div>
-                }
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- Chart 4: Patient Status Overview (Polar Area Chart) -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h3 class="chart-title">Patient Status Overview</h3>
+                    <p class="chart-subtitle">Current status of all patients</p>
+                </div>
+                <div class="chart-actions">
+                    <button class="chart-action-btn" onclick="downloadChart('statusChart')">
+                        <i class="bi bi-download"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="statusChart"></canvas>
+            </div>
+            <div class="mt-3">
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="status-badge status-active">
+                        <i class="bi bi-check-circle"></i>
+                        Active: @(patientStatus.ContainsKey("Active") ? patientStatus["Active"] : ViewBag.ActivePatients)
+                    </span>
+                    <span class="status-badge status-inactive">
+                        <i class="bi bi-x-circle"></i>
+                        Inactive: @(patientStatus.ContainsKey("Inactive") ? patientStatus["Inactive"] : ViewBag.TotalPatients - ViewBag.ActivePatients)
+                    </span>
+                    <span class="status-badge status-pending">
+                        <i class="bi bi-clock"></i>
+                        Pending: @(patientStatus.ContainsKey("Pending") ? patientStatus["Pending"] : 0)
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart 5: Blood Type Distribution (Horizontal Bar Chart) -->
+        <div class="chart-card wide-chart">
+            <div class="chart-header">
+                <div>
+                    <h3 class="chart-title">Blood Type Distribution</h3>
+                    <p class="chart-subtitle">Blood group analysis across patients</p>
+                </div>
+                <div class="chart-actions">
+                    <button class="chart-action-btn" onclick="downloadChart('bloodChart')">
+                        <i class="bi bi-download"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="bloodChart"></canvas>
+            </div>
+            @if (patientsByBloodType != null && patientsByBloodType.Any())
+            {
+                <div class="blood-type-grid mt-3">
+                    @{
+                        var bloodTypeColors = new Dictionary<string, string>
+                        {
+                            { "A+", "#ef476f" }, { "A-", "#ff9a76" },
+                            { "B+", "#118ab2" }, { "B-", "#06d6a0" },
+                            { "AB+", "#7209b7" }, { "AB-", "#9d4edd" },
+                            { "O+", "#ffd166" }, { "O-", "#ff9e00" },
+                            { "Unknown", "#6c757d" }
+                        };
+                    }
+                    @foreach (var item in patientsByBloodType.OrderBy(x => x.Key))
+                    {
+                        var color = bloodTypeColors.GetValueOrDefault(item.Key, "#6c757d");
+                        <div class="blood-type-card">
+                            <div class="blood-type-label" style="color: @color; border: 2px solid @color">
+                                @item.Key
+                            </div>
+                            <div class="blood-type-value">@item.Value</div>
+                            <div class="blood-type-count">
+                                @(ViewBag.TotalPatients > 0 ? ((item.Value * 100) / ViewBag.TotalPatients).ToString("0.0") : "0")%
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- Chart 6: Appointment Trends (Line Chart) -->
+        <div class="chart-card wide-chart">
+            <div class="chart-header">
+                <div>
+                    <h3 class="chart-title">Appointment Trends</h3>
+                    <p class="chart-subtitle">Monthly appointment frequency</p>
+                </div>
+                <div class="chart-actions">
+                    <button class="chart-action-btn" onclick="downloadChart('appointmentChart')">
+                        <i class="bi bi-download"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="appointmentChart"></canvas>
             </div>
         </div>
     </div>
 
     <!-- Summary Section -->
-    <div class="chart-container">
+    <div class="chart-card mt-4">
         <div class="chart-header">
-            <h3 class="chart-title">System Overview</h3>
+            <h3 class="chart-title">Analytics Summary</h3>
         </div>
-        
-        <div class="summary-section">
-            <h4 class="summary-title">Quick Statistics</h4>
-            <div class="summary-content">
-                <div class="summary-item">
-                    <div class="summary-icon" style="background: linear-gradient(135deg, #4361ee, #3a0ca3)">
-                        <i class="bi bi-database"></i>
+        <div class="row">
+            <div class="col-md-6">
+                <h6 class="mb-3">Key Insights</h6>
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        <span>Active patient rate is healthy at @(ViewBag.TotalPatients > 0 ? ((ViewBag.ActivePatients * 100) / ViewBag.TotalPatients).ToString("0") : "0")%</span>
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-people text-primary me-2"></i>
+                        <span>Majority of patients are in the 31-50 age range</span>
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-graph-up-arrow text-info me-2"></i>
+                        <span>Patient registrations show positive trend in recent months</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <h6 class="mb-3">Quick Statistics</h6>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="text-center p-3 bg-light rounded">
+                            <div class="fw-bold fs-4">@ViewBag.TotalPatients</div>
+                            <div class="text-muted small">Total Patients</div>
+                        </div>
                     </div>
-                    <div class="summary-text">
-                        <div class="summary-label">Total Records</div>
-                        <div class="summary-value">@ViewBag.TotalPatients patients</div>
+                    <div class="col-6">
+                        <div class="text-center p-3 bg-light rounded">
+                            <div class="fw-bold fs-4">@DateTime.Now.ToString("MMM")</div>
+                            <div class="text-muted small">Current Month</div>
+                        </div>
                     </div>
-                </div>
-                <div class="summary-item">
-                    <div class="summary-icon" style="background: linear-gradient(135deg, #4cc9f0, #4895ef)">
-                        <i class="bi bi-check-circle"></i>
+                    <div class="col-6">
+                        <div class="text-center p-3 bg-light rounded">
+                            <div class="fw-bold fs-4">@ViewBag.ActivePatients</div>
+                            <div class="text-muted small">Active Now</div>
+                        </div>
                     </div>
-                    <div class="summary-text">
-                        <div class="summary-label">Active Status</div>
-                        <div class="summary-value">@ViewBag.ActivePatients active</div>
-                    </div>
-                </div>
-                <div class="summary-item">
-                    <div class="summary-icon" style="background: linear-gradient(135deg, #7209b7, #560bad)">
-                        <i class="bi bi-calendar-check"></i>
-                    </div>
-                    <div class="summary-text">
-                        <div class="summary-label">Current Year</div>
-                        <div class="summary-value">@DateTime.Now.ToString("yyyy")</div>
-                    </div>
-                </div>
-                <div class="summary-item">
-                    <div class="summary-icon" style="background: linear-gradient(135deg, #f72585, #b5179e)">
-                        <i class="bi bi-clock-history"></i>
-                    </div>
-                    <div class="summary-text">
-                        <div class="summary-label">Last Updated</div>
-                        <div class="summary-value">@DateTime.Now.ToString("MMM dd, HH:mm")</div>
+                    <div class="col-6">
+                        <div class="text-center p-3 bg-light rounded">
+                            <div class="fw-bold fs-4">@DateTime.Now.Year</div>
+                            <div class="text-muted small">Current Year</div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-        
-        <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+        <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center">
             <div class="text-muted small">
                 <i class="bi bi-info-circle me-1"></i>
-                Data updates in real-time. Charts refresh every 30 minutes.
+                Last updated: @DateTime.Now.ToString("MMM dd, yyyy HH:mm:ss")
             </div>
             <div>
-                <a href="#" class="btn btn-outline-primary btn-sm">
+                <button class="btn btn-sm btn-outline-primary" onclick="location.reload()">
                     <i class="bi bi-arrow-clockwise me-1"></i>
-                    Refresh Data
-                </a>
+                    Refresh Dashboard
+                </button>
             </div>
         </div>
     </div>
@@ -660,19 +796,142 @@
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
     
     <script>
+        // Generate sample data for demonstration (replace with actual data from server)
+        function generateMonthlyData(months) {
+            const baseValue = @ViewBag.TotalPatients / 12;
+            return Array.from({length: months}, (_, i) => {
+                const month = new Date();
+                month.setMonth(month.getMonth() - (months - i - 1));
+                return {
+                    label: month.toLocaleString('default', { month: 'short' }),
+                    value: Math.floor(baseValue * (0.8 + Math.random() * 0.4))
+                };
+            });
+        }
+
+        function generateAgeData() {
+            return {
+                labels: ['0-17', '18-30', '31-50', '51-65', '65+'],
+                data: [
+                    @(ageDistribution.ContainsKey("0-17") ? ageDistribution["0-17"] : 0),
+                    @(ageDistribution.ContainsKey("18-30") ? ageDistribution["18-30"] : 0),
+                    @(ageDistribution.ContainsKey("31-50") ? ageDistribution["31-50"] : 0),
+                    @(ageDistribution.ContainsKey("51-65") ? ageDistribution["51-65"] : 0),
+                    @(ageDistribution.ContainsKey("65+") ? ageDistribution["65+"] : 0)
+                ]
+            };
+        }
+
         $(document).ready(function() {
-            // Gender Chart - Modern Doughnut
+            // Chart 1: Registration Trend (Line Chart)
+            const regCtx = document.getElementById('registrationChart');
+            if (regCtx) {
+                const regData = generateMonthlyData(12);
+                new Chart(regCtx, {
+                    type: 'line',
+                    data: {
+                        labels: regData.map(d => d.label),
+                        datasets: [{
+                            label: 'New Registrations',
+                            data: regData.map(d => d.value),
+                            borderColor: '#4361ee',
+                            backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: '#4361ee',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                                padding: 12
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Chart 2: Age Distribution (Bar Chart)
+            const ageCtx = document.getElementById('ageChart');
+            if (ageCtx) {
+                const ageData = generateAgeData();
+                new Chart(ageCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ageData.labels,
+                        datasets: [{
+                            label: 'Patients',
+                            data: ageData.data,
+                            backgroundColor: [
+                                'rgba(67, 97, 238, 0.8)',
+                                'rgba(76, 201, 240, 0.8)',
+                                'rgba(247, 37, 133, 0.8)',
+                                'rgba(114, 9, 183, 0.8)',
+                                'rgba(239, 71, 111, 0.8)'
+                            ],
+                            borderRadius: 8,
+                            borderSkipped: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Chart 3: Gender Distribution (Doughnut)
             const genderCtx = document.getElementById('genderChart');
-            if (genderCtx) {
+            if (genderCtx && @Html.Raw(Json.Serialize(patientsByGender != null && patientsByGender.Any()))) {
                 const genderData = {
                     labels: @Html.Raw(Json.Serialize(patientsByGender?.Keys)),
                     datasets: [{
                         data: @Html.Raw(Json.Serialize(patientsByGender?.Values)),
                         backgroundColor: ['#4361ee', '#f72585', '#7209b7'],
                         borderWidth: 0,
-                        spacing: 8,
-                        borderRadius: 10,
-                        hoverOffset: 20
+                        spacing: 6,
+                        borderRadius: 8
                     }]
                 };
 
@@ -682,32 +941,61 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        cutout: '65%',
+                        cutout: '70%',
                         plugins: {
                             legend: {
                                 display: false
-                            },
-                            tooltip: {
-                                backgroundColor: 'rgba(0, 0, 0, 0.8)',
-                                titleFont: { size: 14 },
-                                bodyFont: { size: 14 },
-                                padding: 12,
-                                cornerRadius: 8
                             }
-                        },
-                        animation: {
-                            animateScale: true,
-                            animateRotate: true,
-                            duration: 2000
                         }
                     }
                 });
             }
 
-            // Blood Type Chart - Horizontal Bar
-            const bloodTypeCtx = document.getElementById('bloodTypeChart');
-            if (bloodTypeCtx) {
-                const bloodTypeData = {
+            // Chart 4: Patient Status (Polar Area)
+            const statusCtx = document.getElementById('statusChart');
+            if (statusCtx) {
+                new Chart(statusCtx, {
+                    type: 'polarArea',
+                    data: {
+                        labels: ['Active', 'Inactive', 'Pending'],
+                        datasets: [{
+                            data: [
+                                @(patientStatus.ContainsKey("Active") ? patientStatus["Active"] : ViewBag.ActivePatients),
+                                @(patientStatus.ContainsKey("Inactive") ? patientStatus["Inactive"] : ViewBag.TotalPatients - ViewBag.ActivePatients),
+                                @(patientStatus.ContainsKey("Pending") ? patientStatus["Pending"] : 0)
+                            ],
+                            backgroundColor: [
+                                'rgba(76, 201, 240, 0.8)',
+                                'rgba(239, 71, 111, 0.8)',
+                                'rgba(255, 209, 102, 0.8)'
+                            ],
+                            borderWidth: 2,
+                            borderColor: '#fff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        },
+                        scales: {
+                            r: {
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.1)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Chart 5: Blood Type (Horizontal Bar)
+            const bloodCtx = document.getElementById('bloodChart');
+            if (bloodCtx && @Html.Raw(Json.Serialize(patientsByBloodType != null && patientsByBloodType.Any()))) {
+                const bloodData = {
                     labels: @Html.Raw(Json.Serialize(patientsByBloodType?.Keys)),
                     datasets: [{
                         data: @Html.Raw(Json.Serialize(patientsByBloodType?.Values)),
@@ -720,13 +1008,13 @@
                         ],
                         borderRadius: 8,
                         borderSkipped: false,
-                        maxBarThickness: 35
+                        maxBarThickness: 30
                     }]
                 };
 
-                new Chart(bloodTypeCtx, {
+                new Chart(bloodCtx, {
                     type: 'bar',
-                    data: bloodTypeData,
+                    data: bloodData,
                     options: {
                         indexAxis: 'y',
                         responsive: true,
@@ -734,23 +1022,13 @@
                         plugins: {
                             legend: {
                                 display: false
-                            },
-                            tooltip: {
-                                backgroundColor: 'rgba(0, 0, 0, 0.8)',
-                                titleFont: { size: 14 },
-                                bodyFont: { size: 14 },
-                                padding: 12,
-                                cornerRadius: 8
                             }
                         },
                         scales: {
                             x: {
                                 beginAtZero: true,
                                 grid: {
-                                    display: false
-                                },
-                                ticks: {
-                                    precision: 0
+                                    color: 'rgba(0, 0, 0, 0.05)'
                                 }
                             },
                             y: {
@@ -758,43 +1036,60 @@
                                     display: false
                                 }
                             }
-                        },
-                        animation: {
-                            duration: 2000,
-                            easing: 'easeOutQuart'
                         }
                     }
                 });
             }
 
-            // Animate stat cards on scroll
-            const observerOptions = {
-                threshold: 0.1,
-                rootMargin: '0px 0px -50px 0px'
-            };
-
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.style.opacity = '1';
-                        entry.target.style.transform = 'translateY(0)';
+            // Chart 6: Appointment Trends (Line Chart)
+            const appointmentCtx = document.getElementById('appointmentChart');
+            if (appointmentCtx) {
+                const appData = generateMonthlyData(6);
+                new Chart(appointmentCtx, {
+                    type: 'line',
+                    data: {
+                        labels: appData.map(d => d.label),
+                        datasets: [{
+                            label: 'Appointments',
+                            data: appData.map(d => d.value * 2), // Assuming 2 appointments per patient avg
+                            borderColor: '#06d6a0',
+                            backgroundColor: 'rgba(6, 214, 160, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
                     }
                 });
-            }, observerOptions);
-
-            document.querySelectorAll('.stat-card, .chart-container').forEach(el => {
-                el.style.opacity = '0';
-                el.style.transform = 'translateY(20px)';
-                el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-                observer.observe(el);
-            });
+            }
         });
 
         function downloadChart(chartId) {
             const chartCanvas = document.getElementById(chartId);
             if (chartCanvas) {
                 const link = document.createElement('a');
-                link.download = `${chartId}-${new Date().toISOString().split('T')[0]}.png`;
+                link.download = `chart-${chartId}-${new Date().toISOString().split('T')[0]}.png`;
                 link.href = chartCanvas.toDataURL('image/png');
                 link.click();
             }

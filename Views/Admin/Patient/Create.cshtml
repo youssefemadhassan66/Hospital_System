@@ -356,13 +356,10 @@
                         <div class="col-md-12">
                             <div class="form-check form-switch mt-2">
                                 @{
-                                    var isActiveChecked = Model != null && Model.IsActive;
+                                    var isActiveChecked = Model?.IsActive ?? true; // Default to true
                                 }
-                                <input type="hidden" name="IsActive" value="false" />
-                                <input class="form-check-input" type="checkbox" role="switch" 
-                                       name="IsActive" id="IsActive" value="true" 
-                                       @(isActiveChecked ? "checked" : "") />
-                                <label class="form-check-label" for="IsActive">
+                                <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" />
+                                <label class="form-check-label" asp-for="IsActive">
                                     Active Patient
                                 </label>
                             </div>
@@ -420,32 +417,31 @@
                 }
             });
             
-            // Handle checkbox state for proper model binding
-            $('#IsActive').on('change', function() {
-                if ($(this).is(':checked')) {
-                    $('input[name="IsActive"][type="hidden"]').val('true');
-                } else {
-                    $('input[name="IsActive"][type="hidden"]').val('false');
+            // Handle form submission with better validation
+            $('#createForm').on('submit', function(e) {
+                // Check if form is valid
+                if (!$(this).valid()) {
+                    e.preventDefault();
+                    
+                    // Focus on first error
+                    const firstError = $('.field-validation-error').first();
+                    if (firstError.length) {
+                        $('html, body').animate({
+                            scrollTop: firstError.offset().top - 100
+                        }, 500);
+                    }
+                    return false;
                 }
+                
+                // Show loading state
+                const submitBtn = $(this).find('button[type="submit"]');
+                const originalText = submitBtn.html();
+                submitBtn.html('<span class="spinner-border spinner-border-sm me-2"></span> Creating...');
+                submitBtn.prop('disabled', true);
+                
+                // Allow form to submit
+                return true;
             });
-            
-            // Ensure checkbox value is properly set on form submit
-    // Ensure checkbox value is properly set on form submit
-$('#createForm').on('submit', function(e) {
-    // Validate form first
-    if (!$(this).valid()) {
-        e.preventDefault();
-        return false;
-    }
-    
-    // Remove hidden input if checkbox is checked to avoid duplicate values
-    if ($('#IsActive').is(':checked')) {
-        $('input[name="IsActive"][type="hidden"]').remove();
-    }
-    
-    // Allow form to submit
-    return true;
-});
         });
     </script>
 }

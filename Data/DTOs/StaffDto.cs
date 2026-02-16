@@ -131,7 +131,7 @@ namespace HIS_V3.Data.DTOs
         public string? RoleName { get; set; }
         public string? RoleDescription { get; set; }
         public bool IsActive { get; set; }
-        public DateTime CreatedAt { get; set; }
+        public DateTime? CreatedAt { get; set; }
     }
 
     // Search Result DTO
